@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "title": "First light",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationFrames": 120,
+  "seed": 1
+}
