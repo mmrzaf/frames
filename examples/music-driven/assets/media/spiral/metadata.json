@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "kind": "image",
+  "output": "assets/media/spiral/media.png",
+  "asset": "media/spiral/media.png",
+  "source": "spiral.png",
+  "sourceSha256": "6666c273bf25fbcbb88888cd8ccb775ed2169cbc5f659d5c160bbadc37847e21",
+  "settings": {
+    "from": 0,
+    "duration": null,
+    "width": null,
+    "height": null,
+    "fps": null
+  },
+  "media": {
+    "path": "assets/media/spiral/media.png",
+    "bytes": 123475,
+    "format": "png_pipe",
+    "duration": null,
+    "start": 0,
+    "streams": [
+      {
+        "index": 0,
+        "type": "video",
+        "codec": "png",
+        "width": 1080,
+        "height": 1080,
+        "fps": 25,
+        "nominalFps": 25,
+        "duration": null,
+        "start": null,
+        "frames": null,
+        "pixelFormat": "rgba",
+        "sampleRate": null,
+        "channels": null,
+        "attachedPicture": false
+      }
+    ]
+  },
+  "createdAt": "2026-12-16T17:34:59.998Z"
+}

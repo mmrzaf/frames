@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "kind": "video",
+  "output": "assets/media/life/media.webm",
+  "asset": "media/life/media.webm",
+  "source": "life.mp4",
+  "sourceSha256": "470cbdf9795bb7b3a7e2e242b564da116e6f2ad7217f9d92b31c4aa9868f37b8",
+  "settings": {
+    "from": 0,
+    "duration": null,
+    "width": null,
+    "height": null,
+    "fps": 30
+  },
+  "media": {
+    "path": "assets/media/life/media.webm",
+    "bytes": 1573293,
+    "format": "matroska,webm",
+    "duration": 18,
+    "start": 0,
+    "streams": [
+      {
+        "index": 0,
+        "type": "video",
+        "codec": "vp9",
+        "width": 540,
+        "height": 540,
+        "fps": 30,
+        "nominalFps": 30,
+        "duration": null,
+        "start": 0,
+        "frames": null,
+        "pixelFormat": "yuv420p",
+        "sampleRate": null,
+        "channels": null,
+        "attachedPicture": false
+      }
+    ]
+  },
+  "createdAt": "2026-12-16T17:38:16.662Z"
+}

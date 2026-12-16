@@ -1,0 +1,4 @@
+[
+  { "asset": "assets/music.flac", "gain": 0.85, "fadeOut": 1.5 },
+  { "asset": "assets/impact.flac", "start": 32, "gain": 0.6 }
+]

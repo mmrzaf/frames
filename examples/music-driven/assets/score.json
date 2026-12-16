@@ -1,0 +1,2322 @@
+{
+ "bpm": 120,
+ "bars": 16,
+ "beat": 0.5,
+ "bar": 2,
+ "sections": [
+  {
+   "name": "intro",
+   "from": 0,
+   "to": 2
+  },
+  {
+   "name": "groove",
+   "from": 2,
+   "to": 4
+  },
+  {
+   "name": "build",
+   "from": 4,
+   "to": 8
+  },
+  {
+   "name": "drop",
+   "from": 8,
+   "to": 16
+  }
+ ],
+ "notes": [
+  {
+   "kind": "chord",
+   "time": 0,
+   "duration": 2,
+   "velocity": 0.8,
+   "chord": 0
+  },
+  {
+   "kind": "chord",
+   "time": 2,
+   "duration": 2,
+   "velocity": 0.8,
+   "chord": 1
+  },
+  {
+   "kind": "bass",
+   "time": 4,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 31
+  },
+  {
+   "kind": "chord",
+   "time": 4,
+   "duration": 2,
+   "velocity": 0.8,
+   "chord": 2
+  },
+  {
+   "kind": "kick",
+   "time": 4,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 4.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "bass",
+   "time": 4.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "bass",
+   "time": 5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "kick",
+   "time": 5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "bass",
+   "time": 5.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 43
+  },
+  {
+   "kind": "kick",
+   "time": 5.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "bass",
+   "time": 5.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "bass",
+   "time": 6,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 31
+  },
+  {
+   "kind": "chord",
+   "time": 6,
+   "duration": 2,
+   "velocity": 0.8,
+   "chord": 3
+  },
+  {
+   "kind": "kick",
+   "time": 6,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 6.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "bass",
+   "time": 6.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "bass",
+   "time": 7,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "kick",
+   "time": 7,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "bass",
+   "time": 7.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 43
+  },
+  {
+   "kind": "kick",
+   "time": 7.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "bass",
+   "time": 7.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "bass",
+   "time": 8,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 33
+  },
+  {
+   "kind": "chord",
+   "time": 8,
+   "duration": 2,
+   "velocity": 0.8,
+   "chord": 0
+  },
+  {
+   "kind": "hat",
+   "time": 8,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 8,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "hat",
+   "time": 8.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 8.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 8.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "snare",
+   "time": 8.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 8.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 33
+  },
+  {
+   "kind": "hat",
+   "time": 8.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 9,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 33
+  },
+  {
+   "kind": "hat",
+   "time": 9,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 9,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "hat",
+   "time": 9.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 9.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 45
+  },
+  {
+   "kind": "hat",
+   "time": 9.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 9.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "snare",
+   "time": 9.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 9.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 33
+  },
+  {
+   "kind": "hat",
+   "time": 9.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 10,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 29
+  },
+  {
+   "kind": "chord",
+   "time": 10,
+   "duration": 2,
+   "velocity": 0.8,
+   "chord": 1
+  },
+  {
+   "kind": "hat",
+   "time": 10,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 10,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "hat",
+   "time": 10.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 10.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 10.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "snare",
+   "time": 10.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 10.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 29
+  },
+  {
+   "kind": "hat",
+   "time": 10.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 11,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 29
+  },
+  {
+   "kind": "hat",
+   "time": 11,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 11,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "hat",
+   "time": 11.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 11.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 41
+  },
+  {
+   "kind": "hat",
+   "time": 11.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 11.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "snare",
+   "time": 11.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 11.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 29
+  },
+  {
+   "kind": "hat",
+   "time": 11.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 12,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 31
+  },
+  {
+   "kind": "chord",
+   "time": 12,
+   "duration": 2,
+   "velocity": 0.8,
+   "chord": 2
+  },
+  {
+   "kind": "hat",
+   "time": 12,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 12,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "hat",
+   "time": 12.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 12.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 12.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "snare",
+   "time": 12.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 12.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 12.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 13,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 13,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 13,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "hat",
+   "time": 13.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 13.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 43
+  },
+  {
+   "kind": "hat",
+   "time": 13.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 13.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "snare",
+   "time": 13.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 13.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 13.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 14,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 31
+  },
+  {
+   "kind": "chord",
+   "time": 14,
+   "duration": 2,
+   "velocity": 0.8,
+   "chord": 3
+  },
+  {
+   "kind": "hat",
+   "time": 14,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 14,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "riser",
+   "time": 14,
+   "duration": 2,
+   "velocity": 1
+  },
+  {
+   "kind": "hat",
+   "time": 14.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 14.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 14.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "snare",
+   "time": 14.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 14.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 14.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 15,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 15,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "hat",
+   "time": 15.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 15.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 43
+  },
+  {
+   "kind": "hat",
+   "time": 15.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "snare",
+   "time": 15.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 15.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 15.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 16,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 33
+  },
+  {
+   "kind": "chord",
+   "time": 16,
+   "duration": 2,
+   "velocity": 1,
+   "chord": 0
+  },
+  {
+   "kind": "hat",
+   "time": 16,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 16,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 16,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 76
+  },
+  {
+   "kind": "hat",
+   "time": 16.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 16.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 76
+  },
+  {
+   "kind": "hat",
+   "time": 16.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 16.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 16.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 76
+  },
+  {
+   "kind": "snare",
+   "time": 16.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 16.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 33
+  },
+  {
+   "kind": "hat",
+   "time": 16.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 16.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 88
+  },
+  {
+   "kind": "bass",
+   "time": 17,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 33
+  },
+  {
+   "kind": "hat",
+   "time": 17,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 17,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 17,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 76
+  },
+  {
+   "kind": "hat",
+   "time": 17.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 17.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 76
+  },
+  {
+   "kind": "bass",
+   "time": 17.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 45
+  },
+  {
+   "kind": "hat",
+   "time": 17.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 17.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 17.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 76
+  },
+  {
+   "kind": "snare",
+   "time": 17.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 17.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 33
+  },
+  {
+   "kind": "hat",
+   "time": 17.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 17.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 88
+  },
+  {
+   "kind": "bass",
+   "time": 18,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 29
+  },
+  {
+   "kind": "chord",
+   "time": 18,
+   "duration": 2,
+   "velocity": 1,
+   "chord": 1
+  },
+  {
+   "kind": "hat",
+   "time": 18,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 18,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 18,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 65
+  },
+  {
+   "kind": "hat",
+   "time": 18.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 18.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 65
+  },
+  {
+   "kind": "hat",
+   "time": 18.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 18.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 18.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 65
+  },
+  {
+   "kind": "snare",
+   "time": 18.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 18.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 29
+  },
+  {
+   "kind": "hat",
+   "time": 18.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 18.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 77
+  },
+  {
+   "kind": "bass",
+   "time": 19,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 29
+  },
+  {
+   "kind": "hat",
+   "time": 19,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 19,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 19,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 65
+  },
+  {
+   "kind": "hat",
+   "time": 19.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 19.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 65
+  },
+  {
+   "kind": "bass",
+   "time": 19.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 41
+  },
+  {
+   "kind": "hat",
+   "time": 19.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 19.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 19.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 65
+  },
+  {
+   "kind": "snare",
+   "time": 19.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 19.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 29
+  },
+  {
+   "kind": "hat",
+   "time": 19.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 19.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 77
+  },
+  {
+   "kind": "bass",
+   "time": 20,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 31
+  },
+  {
+   "kind": "chord",
+   "time": 20,
+   "duration": 2,
+   "velocity": 1,
+   "chord": 2
+  },
+  {
+   "kind": "hat",
+   "time": 20,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 20,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 20,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 72
+  },
+  {
+   "kind": "hat",
+   "time": 20.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 20.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 72
+  },
+  {
+   "kind": "hat",
+   "time": 20.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 20.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 20.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 72
+  },
+  {
+   "kind": "snare",
+   "time": 20.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 20.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 20.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 20.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 84
+  },
+  {
+   "kind": "bass",
+   "time": 21,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 21,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 21,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 21,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 72
+  },
+  {
+   "kind": "hat",
+   "time": 21.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 21.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 72
+  },
+  {
+   "kind": "bass",
+   "time": 21.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 43
+  },
+  {
+   "kind": "hat",
+   "time": 21.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 21.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 21.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 72
+  },
+  {
+   "kind": "snare",
+   "time": 21.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 21.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 21.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 21.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 84
+  },
+  {
+   "kind": "bass",
+   "time": 22,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 31
+  },
+  {
+   "kind": "chord",
+   "time": 22,
+   "duration": 2,
+   "velocity": 1,
+   "chord": 3
+  },
+  {
+   "kind": "hat",
+   "time": 22,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 22,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 22,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 74
+  },
+  {
+   "kind": "hat",
+   "time": 22.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 22.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 74
+  },
+  {
+   "kind": "hat",
+   "time": 22.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 22.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 22.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 74
+  },
+  {
+   "kind": "snare",
+   "time": 22.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 22.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 22.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 22.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 86
+  },
+  {
+   "kind": "bass",
+   "time": 23,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 23,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 23,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 23,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 74
+  },
+  {
+   "kind": "hat",
+   "time": 23.25,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 23.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 74
+  },
+  {
+   "kind": "bass",
+   "time": 23.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 43
+  },
+  {
+   "kind": "hat",
+   "time": 23.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 23.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 23.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 74
+  },
+  {
+   "kind": "snare",
+   "time": 23.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "bass",
+   "time": 23.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 23.75,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "pluck",
+   "time": 23.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 86
+  },
+  {
+   "kind": "bass",
+   "time": 24,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 33
+  },
+  {
+   "kind": "chord",
+   "time": 24,
+   "duration": 2,
+   "velocity": 1,
+   "chord": 0
+  },
+  {
+   "kind": "hat",
+   "time": 24,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 24,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 24,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 69
+  },
+  {
+   "kind": "hat",
+   "time": 24.125,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 24.25,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 24.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 69
+  },
+  {
+   "kind": "hat",
+   "time": 24.375,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 24.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 24.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 24.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 69
+  },
+  {
+   "kind": "snare",
+   "time": 24.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "hat",
+   "time": 24.625,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 24.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 33
+  },
+  {
+   "kind": "hat",
+   "time": 24.75,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 24.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 81
+  },
+  {
+   "kind": "hat",
+   "time": 24.875,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 25,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 33
+  },
+  {
+   "kind": "hat",
+   "time": 25,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 25,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 25,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 69
+  },
+  {
+   "kind": "hat",
+   "time": 25.125,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 25.25,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 25.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 69
+  },
+  {
+   "kind": "hat",
+   "time": 25.375,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 25.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 45
+  },
+  {
+   "kind": "hat",
+   "time": 25.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 25.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 25.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 69
+  },
+  {
+   "kind": "snare",
+   "time": 25.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "hat",
+   "time": 25.625,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 25.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 33
+  },
+  {
+   "kind": "hat",
+   "time": 25.75,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 25.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 81
+  },
+  {
+   "kind": "hat",
+   "time": 25.875,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 26,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 29
+  },
+  {
+   "kind": "chord",
+   "time": 26,
+   "duration": 2,
+   "velocity": 1,
+   "chord": 1
+  },
+  {
+   "kind": "hat",
+   "time": 26,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 26,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 26,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 69
+  },
+  {
+   "kind": "hat",
+   "time": 26.125,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 26.25,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 26.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 69
+  },
+  {
+   "kind": "hat",
+   "time": 26.375,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 26.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 26.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 26.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 69
+  },
+  {
+   "kind": "snare",
+   "time": 26.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "hat",
+   "time": 26.625,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 26.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 29
+  },
+  {
+   "kind": "hat",
+   "time": 26.75,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 26.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 81
+  },
+  {
+   "kind": "hat",
+   "time": 26.875,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 27,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 29
+  },
+  {
+   "kind": "hat",
+   "time": 27,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 27,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 27,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 69
+  },
+  {
+   "kind": "hat",
+   "time": 27.125,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 27.25,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 27.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 69
+  },
+  {
+   "kind": "hat",
+   "time": 27.375,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 27.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 41
+  },
+  {
+   "kind": "hat",
+   "time": 27.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 27.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 27.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 69
+  },
+  {
+   "kind": "snare",
+   "time": 27.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "hat",
+   "time": 27.625,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 27.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 29
+  },
+  {
+   "kind": "hat",
+   "time": 27.75,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 27.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 81
+  },
+  {
+   "kind": "hat",
+   "time": 27.875,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 28,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 31
+  },
+  {
+   "kind": "chord",
+   "time": 28,
+   "duration": 2,
+   "velocity": 1,
+   "chord": 2
+  },
+  {
+   "kind": "hat",
+   "time": 28,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 28,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 28,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 76
+  },
+  {
+   "kind": "hat",
+   "time": 28.125,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 28.25,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 28.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 76
+  },
+  {
+   "kind": "hat",
+   "time": 28.375,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 28.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 28.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 28.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 76
+  },
+  {
+   "kind": "snare",
+   "time": 28.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "hat",
+   "time": 28.625,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 28.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 28.75,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 28.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 88
+  },
+  {
+   "kind": "hat",
+   "time": 28.875,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 29,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 29,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 29,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 29,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 76
+  },
+  {
+   "kind": "hat",
+   "time": 29.125,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 29.25,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 29.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 76
+  },
+  {
+   "kind": "hat",
+   "time": 29.375,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 29.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 43
+  },
+  {
+   "kind": "hat",
+   "time": 29.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 29.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 29.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 76
+  },
+  {
+   "kind": "snare",
+   "time": 29.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "hat",
+   "time": 29.625,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 29.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 29.75,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 29.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 88
+  },
+  {
+   "kind": "hat",
+   "time": 29.875,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 30,
+   "duration": 0.4,
+   "velocity": 1,
+   "pitch": 31
+  },
+  {
+   "kind": "chord",
+   "time": 30,
+   "duration": 2,
+   "velocity": 1,
+   "chord": 3
+  },
+  {
+   "kind": "hat",
+   "time": 30,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 30,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 30,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 67
+  },
+  {
+   "kind": "hat",
+   "time": 30.125,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 30.25,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 30.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 67
+  },
+  {
+   "kind": "hat",
+   "time": 30.375,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 30.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 30.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 30.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 67
+  },
+  {
+   "kind": "snare",
+   "time": 30.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "hat",
+   "time": 30.625,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 30.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 30.75,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 30.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 79
+  },
+  {
+   "kind": "hat",
+   "time": 30.875,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 31,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 31,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 31,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 31,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 67
+  },
+  {
+   "kind": "hat",
+   "time": 31.125,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "hat",
+   "time": 31.25,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 31.25,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 67
+  },
+  {
+   "kind": "hat",
+   "time": 31.375,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 31.5,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 43
+  },
+  {
+   "kind": "hat",
+   "time": 31.5,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "kick",
+   "time": 31.5,
+   "duration": 0.45,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 31.5,
+   "duration": 0.25,
+   "velocity": 1,
+   "pitch": 67
+  },
+  {
+   "kind": "snare",
+   "time": 31.5,
+   "duration": 0.3,
+   "velocity": 0.9
+  },
+  {
+   "kind": "hat",
+   "time": 31.625,
+   "duration": 0.08,
+   "velocity": 0.6
+  },
+  {
+   "kind": "bass",
+   "time": 31.75,
+   "duration": 0.4,
+   "velocity": 0.75,
+   "pitch": 31
+  },
+  {
+   "kind": "hat",
+   "time": 31.75,
+   "duration": 0.08,
+   "velocity": 1
+  },
+  {
+   "kind": "pluck",
+   "time": 31.75,
+   "duration": 0.25,
+   "velocity": 0.7,
+   "pitch": 79
+  },
+  {
+   "kind": "hat",
+   "time": 31.875,
+   "duration": 0.08,
+   "velocity": 0.6
+  }
+ ]
+}
