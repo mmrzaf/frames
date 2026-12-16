@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "durationFrames": 150,
+    "seed": 1
+  }
+}
