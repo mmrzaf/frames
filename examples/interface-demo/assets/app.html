@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasklane</title>
+<!-- A fictional task board, self-contained so frame capture --html can record it offline. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; font: 15px/1.4 Inter, system-ui, sans-serif; color: #1d2330; background: #f4f5f8; }
+  aside { width: 220px; background: #1d2330; color: #c9cfdb; padding: 24px 18px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; color: #fff; margin-bottom: 32px; }
+  .logo i { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, #6c8cff, #9a6cff); }
+  nav a { display: block; padding: 9px 12px; border-radius: 8px; color: inherit; text-decoration: none; margin-bottom: 4px; }
+  nav a.on { background: #2c3445; color: #fff; }
+  main { flex: 1; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px; }
+  header { display: flex; align-items: end; justify-content: space-between; }
+  h1 { margin: 0; font-size: 26px; }
+  .progress { width: 260px; text-align: right; color: #5b6478; font-size: 14px; }
+  .bar { height: 8px; background: #e2e5ec; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+  .bar b { display: block; height: 100%; background: #22b07d; border-radius: 4px; transition: width .5s ease; }
+  form { display: flex; gap: 10px; }
+  input { flex: 1; font: inherit; padding: 12px 14px; border: 1.5px solid #d6dae3; border-radius: 10px; background: #fff; outline: none; }
+  input:focus { border-color: #6c8cff; box-shadow: 0 0 0 4px #6c8cff22; }
+  form button { font: inherit; font-weight: 600; padding: 0 20px; border: 0; border-radius: 10px; background: #6c8cff; color: #fff; }
+  .columns { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; min-height: 0; }
+  section { background: #eaecf1; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  section h2 { margin: 0 4px 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #5b6478; display: flex; justify-content: space-between; }
+  .card { background: #fff; border-radius: 10px; padding: 12px 14px; box-shadow: 0 1px 2px #1d233014; display: flex; align-items: center; gap: 10px; }
+  .card.moved { animation: arrive .45s ease; }
+  .card .title { flex: 1; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #eef1ff; color: #4b63d8; }
+  .tag.ops { background: #e9f8f1; color: #138a5e; } .tag.docs { background: #fff3e6; color: #b5620d; }
+  .card button { font: inherit; font-size: 13px; font-weight: 600; border: 1.5px solid #d6dae3; background: #fff; border-radius: 8px; padding: 4px 10px; color: #1d2330; }
+  .card.done .title { color: #8a92a5; text-decoration: line-through; }
+  .card.done button { display: none; }
+  .card.done::after { content: '✓'; color: #22b07d; font-weight: 700; }
+  @keyframes arrive { from { transform: translateY(-8px); opacity: 0; background: #eef1ff; } to { transform: none; opacity: 1; } }
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><i></i>Tasklane</div>
+  <nav><a class="on" href="#">Board</a><a href="#">Calendar</a><a href="#">Reports</a><a href="#">Settings</a></nav>
+</aside>
+<main>
+  <header>
+    <h1>Launch week</h1>
+    <div class="progress"><span id="count"></span><div class="bar"><b id="bar"></b></div></div>
+  </header>
+  <form id="add"><input id="new-task" placeholder="Add a task and press Enter" autocomplete="off"><button>Add</button></form>
+  <div class="columns">
+    <section id="todo"><h2>To do <span></span></h2></section>
+    <section id="doing"><h2>Doing <span></span></h2></section>
+    <section id="done"><h2>Done <span></span></h2></section>
+  </div>
+</main>
+<script>
+  const tasks = [
+    { id: 't1', title: 'Final pass on pricing page', tag: 'web', state: 'todo' },
+    { id: 't2', title: 'Check the status dashboard', tag: 'ops', state: 'todo' },
+    { id: 't3', title: 'Record the product tour', tag: 'docs', state: 'doing' },
+    { id: 't4', title: 'Freeze the release branch', tag: 'ops', state: 'done' },
+    { id: 't5', title: 'Update help center articles', tag: 'docs', state: 'done' },
+  ];
+  let next = 6;
+  let moved;
+  function card(t) {
+    const el = document.createElement('div');
+    el.className = 'card' + (t.state === 'done' ? ' done' : '') + (t.id === moved ? ' moved' : '');
+    el.dataset.id = t.id;
+    el.innerHTML = `<span class="title"></span><span class="tag ${t.tag}">${t.tag}</span>` +
+      (t.state === 'todo' ? '<button class="start">Start</button>' : t.state === 'doing' ? '<button class="finish">Done</button>' : '');
+    el.querySelector('.title').textContent = t.title;
+    el.querySelector('button')?.addEventListener('click', () => {
+      t.state = t.state === 'todo' ? 'doing' : 'done';
+      moved = t.id;
+      draw();
+    });
+    return el;
+  }
+  function draw() {
+    for (const state of ['todo', 'doing', 'done']) {
+      const column = document.getElementById(state);
+      for (const el of [...column.querySelectorAll('.card')]) el.remove();
+      const list = tasks.filter(t => t.state === state);
+      for (const t of list) column.append(card(t));
+      column.querySelector('h2 span').textContent = list.length;
+    }
+    const done = tasks.filter(t => t.state === 'done').length;
+    document.getElementById('count').textContent = `${done} of ${tasks.length} done`;
+    document.getElementById('bar').style.width = `${(done / tasks.length) * 100}%`;
+  }
+  document.getElementById('add').addEventListener('submit', event => {
+    event.preventDefault();
+    const input = document.getElementById('new-task');
+    if (!input.value.trim()) return;
+    moved = `t${next++}`;
+    tasks.unshift({ id: moved, title: input.value.trim(), tag: 'docs', state: 'todo' });
+    input.value = '';
+    draw();
+  });
+  draw();
+</script>
+</body>
+</html>

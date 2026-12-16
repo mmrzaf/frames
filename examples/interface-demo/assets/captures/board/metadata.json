@@ -1,0 +1,73 @@
+{
+  "ok": true,
+  "output": "assets/captures/board/capture.webm",
+  "screenshot": "assets/captures/board/capture.png",
+  "asset": "captures/board/capture.webm",
+  "source": "assets/app.html",
+  "finalUrl": null,
+  "script": "src/capture.ts",
+  "profile": {
+    "width": 1280,
+    "height": 800,
+    "deviceScale": 1,
+    "mobile": false,
+    "fps": 20,
+    "frames": 180,
+    "seconds": 9,
+    "pixelWidth": 1280,
+    "pixelHeight": 800
+  },
+  "pointerEvents": [
+    {
+      "time": 0.808,
+      "kind": "move",
+      "x": 700,
+      "y": 300
+    },
+    {
+      "time": 1.124,
+      "kind": "move",
+      "x": 710.29,
+      "y": 107.89
+    },
+    {
+      "time": 1.127,
+      "kind": "click",
+      "x": 710.29,
+      "y": 107.89
+    },
+    {
+      "time": 4.057,
+      "kind": "move",
+      "x": 517.72,
+      "y": 230.58
+    },
+    {
+      "time": 4.061,
+      "kind": "click",
+      "x": 517.72,
+      "y": 230.58
+    },
+    {
+      "time": 5.391,
+      "kind": "move",
+      "x": 854.52,
+      "y": 230.58
+    },
+    {
+      "time": 5.393,
+      "kind": "click",
+      "x": 854.52,
+      "y": 230.58
+    }
+  ],
+  "pointerEventsTruncated": false,
+  "repeatedFrames": 12,
+  "maxLagMs": 150,
+  "warnings": {
+    "pageExceptions": 0,
+    "httpErrors": 0
+  },
+  "browser": "Chromium 156.0.8078.149 built on Debian GNU/Linux 13 (trixie)",
+  "createdAt": "2026-12-16T16:54:33.762Z"
+}
