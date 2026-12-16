@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "skipLibCheck": true,
+    "paths": { "@frame/motion": ["./src/motion/index.ts"], "@frame/capture": ["./src/capture/page.ts"] }
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts", "template/**/*.ts", "examples/**/*.ts", "videos/**/*.ts"]
+}
