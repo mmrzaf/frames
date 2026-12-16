@@ -1,0 +1,263 @@
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { hashFile } from '../../src/files.ts';
+import { probe } from '../../src/tools.ts';
+import { averageColor, ffmpeg, frameHashes, pixel, solidScene, workspace, writeTone } from '../helpers.ts';
+
+const buildIsClean = (directory: string) =>
+  !readdirSync(join(directory, 'build')).some(n => n.startsWith('.frame-tmp-') || n === '.lock');
+
+test('stills, preview, final and partial ranges: sizes, frame counts, local imports, images and cache', t => {
+  const w = workspace(t);
+  const p = w.production(
+    'demo',
+    {},
+    `import { color } from './palette.ts';
+export function render({ root, frame, asset }: { root: HTMLElement; frame: number; asset: (p: string) => string }) {
+  root.style.background = color(frame);
+  root.innerHTML = '<img style="width:20px;height:20px" src="' + asset('badge.svg') + '">';
+}`,
+  );
+  writeFileSync(
+    join(p.directory, 'src', 'palette.ts'),
+    'export const color = (n: number) => "rgb(" + (20 + n * 17) + ", 50, 80)";',
+  );
+  writeFileSync(
+    join(p.directory, 'assets', 'badge.svg'),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="9" fill="white"/></svg>',
+  );
+
+  const stills = w.run('still', 'demo', '--at', '5,6');
+  assert.deepEqual(
+    stills.stills.map((s: { frame: number }) => s.frame),
+    [5, 6],
+  );
+  assert.ok(existsSync(stills.sheet));
+  const [five, six] = stills.stills.map((s: { output: string }) => hashFile(s.output));
+  assert.notEqual(five, six);
+  assert.deepEqual(
+    pixel(stills.stills[0].output, 10, 10),
+    [255, 255, 255],
+    'the SVG image was decoded before capture',
+  );
+
+  const final = w.run('render', 'demo');
+  const v = probe(final.output).streams[0]!;
+  assert.deepEqual(
+    [v.codec_name, v.width, v.height, v.nb_frames, v.pix_fmt],
+    ['h264', 320, 180, '12', 'yuv420p'],
+  );
+  assert.equal(probe(final.output).streams.length, 1, 'no audio.json, no audio stream');
+
+  const preview = w.run('preview', 'demo');
+  const pv = probe(preview.output).streams[0]!;
+  assert.deepEqual([pv.width, pv.height, pv.nb_frames], [160, 90, '12']);
+
+  const partial = w.run('render', 'demo', '--from', '5', '--to', '8');
+  assert.equal(partial.output, join(p.directory, 'build', 'final-5-8.mp4'));
+  assert.equal(probe(partial.output).streams[0]!.nb_frames, '3');
+  assert.ok(
+    Math.abs(averageColor(final.output, 5)[0] - averageColor(partial.output, 0)[0]) <= 3,
+    'partial starts at frame 5',
+  );
+
+  assert.equal(w.run('render', 'demo').cached, true);
+  writeFileSync(final.output, 'corrupt');
+  const repaired = w.run('render', 'demo');
+  assert.equal(repaired.cached, false, 'a damaged output is never served from cache');
+  assert.equal(repaired.sha256, final.sha256, 'rendering is reproducible');
+
+  writeFileSync(
+    join(p.directory, 'assets', 'badge.svg'),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"/>',
+  );
+  assert.equal(w.run('render', 'demo').cached, false, 'an asset change invalidates the cache');
+  assert.ok(buildIsClean(p.directory));
+});
+
+test('frames are identical whichever worker renders them, even with Math.random and Date', t => {
+  const w = workspace(t);
+  w.production(
+    'chaos',
+    { durationFrames: 36 },
+    `export function render({ root, frame }: { root: HTMLElement; frame: number }) {
+  const hue = Math.floor(Math.random() * 360);
+  const x = (Date.now() / 7 + performance.now()) % 300;
+  root.innerHTML = '<div style="position:absolute;inset:0;background:hsl(' + hue + ' 60% 50%)"></div>' +
+    '<div style="position:absolute;top:80px;left:' + x + 'px;width:20px;height:20px;background:#fff"></div>' +
+    '<p style="position:absolute;margin:0;color:#000">' + frame + ' ' + new Date().toISOString() + '</p>';
+}`,
+  );
+  const one = w.run('render', 'chaos', '--workers', '1');
+  assert.equal(one.workers, 1);
+  const single = frameHashes(one.output);
+  const many = w.run('render', 'chaos', '--workers', '3', '--fresh');
+  assert.equal(many.workers, 2, 'workers are capped by frames per worker');
+  assert.deepEqual(frameHashes(many.output), single);
+  assert.equal(new Set(single).size, 36, 'every frame differs, so the comparison is meaningful');
+});
+
+test('audio: several tracks, delays, trims, fades and partial ranges stay sample-aligned', t => {
+  const w = workspace(t);
+  const p = w.production('sound', { durationFrames: 12 }, solidScene());
+  writeTone(join(p.directory, 'assets', 'a.wav'), 0.5, 440);
+  writeTone(join(p.directory, 'assets', 'b.wav'), 0.25, 660);
+  writeFileSync(
+    join(p.directory, 'audio.json'),
+    JSON.stringify([
+      { asset: 'assets/a.wav', start: 0.25, duration: 0.5, gain: 0.8, fadeIn: 0.05, fadeOut: 0.05 },
+      { asset: 'assets/b.wav', start: 0.5, gain: 0.5, trimStart: 0.05, duration: 0.15 },
+    ]),
+  );
+  const pcm = (path: string) =>
+    ffmpeg('-i', path, '-map', '0:a:0', '-ac', '1', '-ar', '48000', '-f', 'f32le', 'pipe:1');
+  const rms = (b: Buffer, from: number, to: number) => {
+    let sum = 0;
+    let n = 0;
+    for (let i = Math.round(from * 48000); i < Math.round(to * 48000) && 4 * i < b.length; i++, n++)
+      sum += b.readFloatLE(4 * i) ** 2;
+    return Math.sqrt(sum / n);
+  };
+  const full = w.run('render', 'sound');
+  assert.equal(full.audioTracks, 2);
+  const a = probe(full.output).streams.find(s => s.codec_type === 'audio')!;
+  assert.deepEqual([a.codec_name, a.sample_rate, a.channels], ['aac', '48000', 2]);
+  const data = pcm(full.output);
+  assert.ok(rms(data, 0.03, 0.17) < 0.005, 'silent before the first cue');
+  assert.ok(rms(data, 0.35, 0.45) > 0.02, 'tone after its start');
+  assert.ok(rms(data, 0.83, 0.95) < 0.005, 'silent after both tracks end');
+  const part = w.run('render', 'sound', '--from', '3', '--to', '9');
+  assert.ok(
+    Math.abs(rms(data, 0.35, 0.45) - rms(pcm(part.output), 0.1, 0.2)) < 0.01,
+    'partial ranges cut the same mix',
+  );
+
+  writeFileSync(join(p.directory, 'audio.json'), JSON.stringify([{ asset: 'assets/../video.json' }]));
+  assert.equal(JSON.parse(w.cli('render', 'sound', '--json').stdout).error.code, 'UNSAFE_PATH');
+  writeFileSync(join(p.directory, 'audio.json'), JSON.stringify([{ asset: 'assets/a.wav', trimStart: 1 }]));
+  assert.equal(JSON.parse(w.cli('render', 'sound', '--json').stdout).error.code, 'INVALID_AUDIO');
+});
+
+test('Canvas and a seeked local video produce the requested source frames', t => {
+  const w = workspace(t);
+  const p = w.production(
+    'clip',
+    {},
+    `export async function render({ root, frame, asset, seekVideo }: { root: HTMLElement; frame: number; asset: (s: string) => string; seekVideo: (v: HTMLVideoElement, t: number) => Promise<void> }) {
+  let video = root.querySelector('video');
+  if (!video) {
+    video = document.createElement('video');
+    video.src = asset('clip.webm');
+    video.muted = true;
+    video.style.display = 'none';
+    const canvas = document.createElement('canvas');
+    canvas.width = 320;
+    canvas.height = 180;
+    root.append(video, canvas);
+  }
+  await seekVideo(video, frame / 12);
+  root.querySelector('canvas')!.getContext('2d')!.drawImage(video, 0, 0, 320, 180);
+}`,
+  );
+  // Each source second has its own solid color, so the decoded frame proves which time was shown.
+  ffmpeg(
+    ...[
+      '-f',
+      'lavfi',
+      '-i',
+      'color=c=red:s=160x90:r=12:d=0.5',
+      '-f',
+      'lavfi',
+      '-i',
+      'color=c=blue:s=160x90:r=12:d=0.5',
+    ],
+    ...[
+      '-filter_complex',
+      '[0][1]concat=n=2:v=1',
+      '-c:v',
+      'libvpx-vp9',
+      '-y',
+      join(p.directory, 'assets', 'clip.webm'),
+    ],
+  );
+  const r = w.run('render', 'clip');
+  const [early, late] = [averageColor(r.output, 2), averageColor(r.output, 9)];
+  assert.ok(early[0] > 150 && early[2] < 80, `frame 2 shows red, got ${early}`);
+  assert.ok(late[2] > 150 && late[0] < 80, `frame 9 shows blue, got ${late}`);
+});
+
+test('a failing frame or missing asset fails the render, keeps the previous output and leaves a log', t => {
+  const w = workspace(t);
+  const p = w.production('broken', { durationFrames: 3 }, solidScene());
+  const good = w.run('render', 'broken');
+  const previous = readFileSync(good.output);
+  writeFileSync(
+    join(p.directory, 'src', 'index.ts'),
+    `export function render() { throw Error('intentional test error') }`,
+  );
+  const failed = JSON.parse(w.cli('render', 'broken', '--json').stdout);
+  assert.equal(failed.error.code, 'PAGE_FAILED');
+  assert.match(failed.error.message, /intentional test error/);
+  assert.deepEqual(readFileSync(good.output), previous);
+  assert.match(readFileSync(join(p.directory, 'build', 'final.mp4.log'), 'utf8'), /intentional test error/);
+  writeFileSync(
+    join(p.directory, 'src', 'index.ts'),
+    `export function render({ root }: { root: HTMLElement }) { root.innerHTML = '<img src="/assets/missing.png">'; }`,
+  );
+  const missing = JSON.parse(w.cli('render', 'broken', '--json').stdout);
+  assert.match(missing.error.message, /missing\.png/);
+  writeFileSync(
+    join(p.directory, 'src', 'index.ts'),
+    `export function render({ root }: { root: HTMLElement }) { root.innerHTML = '<img src="https://example.invalid/x.png">'; }`,
+  );
+  const remote = JSON.parse(w.cli('render', 'broken', '--json').stdout);
+  assert.equal(remote.error.code, 'PAGE_FAILED', 'the network is unreachable from a production');
+  writeFileSync(join(p.directory, 'src', 'index.ts'), 'export const nothing = 1;');
+  assert.match(JSON.parse(w.cli('still', 'broken', '--json').stdout).error.message, /must export a render/);
+  assert.deepEqual(readFileSync(good.output), previous);
+  assert.ok(buildIsClean(p.directory));
+});
+
+test('outputs, metadata and logs replace symlinks instead of writing through them', t => {
+  const w = workspace(t);
+  const p = w.production('safe', { durationFrames: 2 }, solidScene());
+  w.run('still', 'safe', '--at', '0');
+  const brief = join(p.directory, 'brief.md');
+  const original = readFileSync(brief);
+  for (const name of ['final.mp4', 'final.mp4.json', 'final.mp4.log'])
+    symlinkSync(brief, join(p.directory, 'build', name));
+  const r = w.run('render', 'safe');
+  assert.equal(probe(r.output).streams[0]!.nb_frames, '2');
+  assert.deepEqual(readFileSync(brief), original);
+});
+
+test('portrait, square and @frame/motion helpers through the import map', t => {
+  const w = workspace(t);
+  const p = w.production(
+    'helpers',
+    { width: 182, height: 322, durationFrames: 5 },
+    `import { tween, ease, random, spring, timeline, noise } from '@frame/motion';
+import type { FrameContext } from '@frame/motion';
+const shots = timeline([{ id: 'a', duration: 0.2 }, { id: 'b', duration: 0.3 }]);
+export function render({ root, frame, time, seed, durationFrames }: FrameContext) {
+  const x = tween(frame, 0, 4, 20, 160, ease.inOutCubic) + noise(seed, time);
+  const scene = shots.at(time)[0]?.id ?? 'none';
+  root.innerHTML = '<svg width="182" height="322"><rect width="182" height="322" fill="' + (scene === 'a' ? '#123456' : '#345612') + '"/>' +
+    '<circle cx="' + x + '" cy="' + (50 + random(seed, frame) * 60) + '" r="' + (10 + spring(time) * 10) + '" fill="white"/></svg>' +
+    '<p>' + durationFrames + '</p>';
+}`,
+  );
+  const preview = w.run('preview', 'helpers');
+  const v = probe(preview.output).streams[0]!;
+  assert.deepEqual([v.width, v.height], [92, 162]);
+  const [a, b] = [averageColor(preview.output, 0), averageColor(preview.output, 4)];
+  assert.notDeepEqual(a, b, 'the timeline switched scenes');
+  writeFileSync(join(p.directory, 'video.json'), JSON.stringify({ ...p.manifest, width: 256, height: 256 }));
+  const square = w.run('render', 'helpers');
+  assert.deepEqual(
+    [probe(square.output).streams[0]!.width, probe(square.output).streams[0]!.height],
+    [256, 256],
+  );
+});
