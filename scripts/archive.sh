@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bundle Frame and its productions' sources (videos/ and examples/) into a tar.gz for
 # safekeeping. Rendered build output, dependencies, logs and anything that may hold
-# secrets stay out.
+# secrets stay out; the tracked root .npmrc holds only settings and goes in.
 set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
@@ -21,12 +21,6 @@ find . \
     -name .git -o \
     -name node_modules -o \
     -name build -o \
-    -name dist -o \
-    -name out -o \
-    -name target -o \
-    -name coverage -o \
-    -name logs -o \
-    -name .cache -o \
     -name '.frame-tmp-*' \
     \) -prune \) -o \
     \( \( -type f -o -type l \) \
@@ -36,7 +30,7 @@ find . \
     ! -name '*.swo' \
     ! -name '*~' \
     ! -name .env \
-    ! -name .npmrc \
+    ! \( -name .npmrc ! -path ./.npmrc \) \
     ! -name .netrc \
     ! -name credentials.json \
     ! \( -name '.env.*' ! -name '*.example' \) \
@@ -48,8 +42,6 @@ find . \
     ! -name '*.log' \
     ! -name '*.pid' \
     ! -name '.lock-*' \
-    ! -name '*.tsbuildinfo' \
-    ! -name .eslintcache \
     ! -name '*.tar' \
     ! -name '*.tar.gz' \
     ! -name '*.tgz' \
