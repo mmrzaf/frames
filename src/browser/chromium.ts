@@ -18,7 +18,7 @@ export interface Browser {
  * SwiftShader: WebGL rasterized on the CPU. `gpu` asks ANGLE for Vulkan on the real GPU;
  * `software` pins SwiftShader explicitly. `doctor` reports which renderer was obtained.
  */
-export function glFlags(mode = process.env.FRAME_GL): string[] {
+export function glFlags(mode: string | undefined): string[] {
   if (!mode) return [];
   if (mode === 'software')
     return ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
@@ -50,7 +50,7 @@ export async function launchChromium(work: string, log: string): Promise<Browser
     '--remote-debugging-port=0',
     `--user-data-dir=${profile}`,
   ];
-  args.push(...glFlags());
+  args.push(...glFlags(process.env.FRAME_GL));
   // Only for a trusted container where the sandbox cannot start; never a default.
   if (process.env.FRAME_NO_SANDBOX === '1') args.push('--no-sandbox');
   args.push('about:blank');

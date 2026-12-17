@@ -107,7 +107,7 @@ export async function doctor(root: string): Promise<DoctorReport> {
   add('chromium', chromium.ok ? 'ok' : 'error', `${chromium.executable}: ${chromium.version}`);
   let glValid = true;
   try {
-    glFlags();
+    glFlags(process.env.FRAME_GL);
   } catch (error) {
     glValid = false;
     add('webgl', 'error', messageOf(error));
