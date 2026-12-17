@@ -48,6 +48,7 @@ test('the catalog lists every example, and every example has its README and post
     'kinetic-type',
     'long-form',
     'music-driven',
+    'photoreal',
     'procedural',
   ]);
   const catalog = readFileSync(join(ROOT, 'examples', 'README.md'), 'utf8');
@@ -65,12 +66,14 @@ test('every example is listed as valid and draws a still in the middle of the fi
     const entry = listed.find(p => p.id === `examples/${name}`);
     assert.ok(entry, `list shows examples/${name}`);
     const frame = Math.floor(entry.durationFrames / 2);
-    const result = w.run<{ stills: { output: string }[] }>(
-      'still',
-      `examples/${name}`,
-      '--at',
-      String(frame),
-    );
+    const r = w.cli('still', `examples/${name}`, '--at', String(frame), '--json');
+    const result = JSON.parse(r.stdout);
+    // The path tracer needs a GPU (FRAME_GL=gpu) and refuses software WebGL with that advice.
+    if (name === 'photoreal' && !result.ok) {
+      assert.match(result.error.message, /needs a GPU, but WebGL runs on .*Render with FRAME_GL=gpu/su);
+      continue;
+    }
+    assert.equal(r.status, 0, `still examples/${name}\n${r.stdout}\n${r.stderr}`);
     const png = result.stills[0]!.output;
     const { width, height } = manifest(name);
     const header = readFileSync(png);
