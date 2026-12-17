@@ -95,12 +95,16 @@ async function settle(): Promise<void> {
   for (const video of document.querySelectorAll('video'))
     if (!video.paused) throw Error('Videos must stay paused; position them with seekVideo(video, seconds)');
   await document.fonts.ready;
+  // Only images that will be painted: a production may keep many scenes built but hidden, and
+  // decoding all of them every frame would cost time and memory in every worker.
   await Promise.all(
-    [...document.images].map(async image => {
-      if (!image.currentSrc && !image.src) return;
-      await image.decode();
-      if (!image.naturalWidth) throw Error(`Image has no pixels: ${image.src}`);
-    }),
+    [...document.images]
+      .filter(image => image.checkVisibility())
+      .map(async image => {
+        if (!image.currentSrc && !image.src) return;
+        await image.decode();
+        if (!image.naturalWidth) throw Error(`Image has no pixels: ${image.src}`);
+      }),
   );
   // One animation frame lets requestAnimationFrame-driven drawing (some Canvas and WebGL code) run.
   await new Promise(resolve => requestAnimationFrame(resolve));

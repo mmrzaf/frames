@@ -77,6 +77,43 @@ export function render({ root, frame, asset }: { root: HTMLElement; frame: numbe
   assert.ok(buildIsClean(p.directory));
 });
 
+test('images are checked in the frames that show them, and only there', t => {
+  const w = workspace(t);
+  const p = w.production(
+    'layers',
+    {},
+    `let layers: HTMLElement[];
+export function setup({ root, asset }: { root: HTMLElement; asset: (p: string) => string }) {
+  root.innerHTML = ['dot-0.svg', 'dot-1.svg', 'dot-2.svg', 'broken.png']
+    .map(name => '<div style="position:absolute;inset:0;display:none"><img style="width:40px;height:40px" src="' + asset(name) + '"></div>')
+    .join('');
+  layers = [...root.querySelectorAll<HTMLElement>('div')];
+}
+export function render({ frame }: { frame: number }) {
+  layers.forEach((layer, i) => (layer.style.display = i === (frame === 11 ? 3 : frame % 3) ? 'block' : 'none'));
+}`,
+  );
+  writeFileSync(join(p.directory, 'assets', 'broken.png'), 'not an image');
+  for (const [i, fill] of ['#ff0000', '#00ff00', '#0000ff'].entries())
+    writeFileSync(
+      join(p.directory, 'assets', `dot-${i}.svg`),
+      `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="${fill}"/></svg>`,
+    );
+  const r = w.run('still', 'layers', '--at', '0,4,8');
+  assert.deepEqual(
+    r.stills.map((s: { output: string }) => pixel(s.output, 20, 20)),
+    [
+      [255, 0, 0],
+      [0, 255, 0],
+      [0, 0, 255],
+    ],
+    'a hidden broken image does not fail other frames',
+  );
+  const broken = w.cli('still', 'layers', '--at', '11', '--json');
+  assert.equal(broken.status, 1);
+  assert.match(JSON.parse(broken.stdout).error.message, /broken\.png|decode|pixels/i);
+});
+
 test('frames are identical whichever worker renders them, even with clocks, randomness and animations', t => {
   const w = workspace(t);
   w.production(
