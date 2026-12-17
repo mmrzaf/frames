@@ -33,13 +33,16 @@ export async function publishAsset<T extends object>(
   };
   exists();
   const lock = acquireLock(parent, `${category} ${name}`);
-  const work = mkdtempSync(join(parent, '.frame-tmp-'));
-  const disposeWork = onInterrupt(() => rmSync(work, { recursive: true, force: true }));
+  let work: string | undefined;
+  let disposeWork = () => {};
   try {
-    lock.setWork(work);
-    const staged = join(work, name);
+    const directory = mkdtempSync(join(parent, '.frame-tmp-'));
+    work = directory;
+    disposeWork = onInterrupt(() => rmSync(directory, { recursive: true, force: true }));
+    lock.setWork(directory);
+    const staged = join(directory, name);
     mkdirSync(staged);
-    const result = await make(staged, target, work);
+    const result = await make(staged, target, directory);
     // Stored provenance uses production-relative paths; the CLI result keeps absolute ones.
     const portable = JSON.parse(
       JSON.stringify(result, (_key, value) =>
@@ -53,7 +56,7 @@ export async function publishAsset<T extends object>(
     renameSync(staged, target);
     return result;
   } finally {
-    rmSync(work, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+    if (work) rmSync(work, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
     disposeWork();
     lock.release();
   }

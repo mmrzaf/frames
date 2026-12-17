@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join, relative } from 'node:path';
 import { parseManifest, readJson } from '../config.ts';
@@ -11,7 +11,7 @@ import { audioArguments, resolveAudio } from './audio.ts';
 import { fingerprint, fontFingerprint } from './cache.ts';
 import { openRenderPage, type RenderPage, workerDirectory } from './page.ts';
 import { type VideoMode, type VideoProfile, videoProfile } from './profile.ts';
-import { serve } from './server.ts';
+import { type AssetServer, serve } from './server.ts';
 import { pngDimensions, validateVideo } from './validate.ts';
 
 export { type VideoMode, type VideoProfile, videoProfile } from './profile.ts';
@@ -54,6 +54,10 @@ async function withSession<T>(
   const started = performance.now();
   const build = ensureDirectory(join(project.directory, 'build'));
   const lock = acquireLock(build, operation);
+  const pages: RenderPage[] = [];
+  let server: AssetServer | undefined;
+  let work: string | undefined;
+  let disposeWork = () => {};
   try {
     // Under the lock, so the manifest used for this run is the one on disk.
     const current = parseManifest(readJson(join(project.directory, 'video.json')), 'video.json');
@@ -61,44 +65,51 @@ async function withSession<T>(
       throw new FrameError('INPUT_CHANGED', 'video.json changed after it was loaded', {
         hint: 'Run the command again.',
       });
-  } catch (error) {
-    lock.release();
-    throw error;
-  }
-  const work = mkdtempSync(join(build, '.frame-tmp-'));
-  const disposeWork = onInterrupt(() => rmSync(work, { recursive: true, force: true }));
-  const log = join(work, 'render.log');
-  const pages: RenderPage[] = [];
-  let server: Awaited<ReturnType<typeof serve>> | undefined;
-  try {
-    lock.setWork(work);
+    const directory = mkdtempSync(join(build, '.frame-tmp-'));
+    work = directory;
+    disposeWork = onInterrupt(() => rmSync(directory, { recursive: true, force: true }));
+    lock.setWork(directory);
+    const log = join(directory, 'render.log');
     writeFileSync(log, `frame ${operation} ${project.id}\n`);
-    server = await serve(project, { immutable: true });
-    const { width, height } = project.manifest;
-    const origin = server.origin;
-    const opened = await Promise.allSettled(
-      Array.from({ length: page.workers }, (_, i) =>
-        openRenderPage({ origin, width, height, scale: page.scale, work: workerDirectory(work, i), log }),
-      ),
-    );
-    for (const result of opened) if (result.status === 'fulfilled') pages.push(result.value);
-    const failed = opened.find(result => result.status === 'rejected');
-    if (failed) throw failed.reason;
-    return await run({ project, build, work, log, started, pages });
-  } catch (error) {
-    if (!(error instanceof FrameError) || error.code !== 'LOCKED') {
-      writeFileSync(log, `\nFAILED: ${error instanceof Error ? error.stack : error}\n`, { flag: 'a' });
+    try {
+      server = await serve(project, { immutable: true });
+      const { width, height } = project.manifest;
+      const origin = server.origin;
+      const opened = await Promise.allSettled(
+        Array.from({ length: page.workers }, (_, i) =>
+          openRenderPage({
+            origin,
+            width,
+            height,
+            scale: page.scale,
+            work: workerDirectory(directory, i),
+            log,
+          }),
+        ),
+      );
+      for (const result of opened) if (result.status === 'fulfilled') pages.push(result.value);
+      const failed = opened.find(result => result.status === 'rejected');
+      if (failed) throw failed.reason;
+      return await run({ project, build, work: directory, log, started, pages });
+    } catch (error) {
+      try {
+        appendFileSync(log, `\nFAILED: ${error instanceof Error ? error.stack : error}\n`);
+      } catch {
+        // The log is a convenience; the error itself is what the caller reports.
+      }
+      throw error;
     }
-    throw error;
   } finally {
     await Promise.all(pages.map(p => p.close().catch(() => {})));
     await server?.close();
-    try {
-      if (stat(log)) renameSync(log, join(build, logName));
-    } catch {
-      // The log is a convenience; never let it mask the render's own outcome.
+    if (work) {
+      try {
+        renameSync(join(work, 'render.log'), join(build, logName));
+      } catch {
+        // The log is a convenience; never let it mask the render's own outcome.
+      }
+      rmSync(work, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
     }
-    rmSync(work, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
     disposeWork();
     lock.release();
   }
@@ -140,17 +151,24 @@ async function renderInOrder(
       notify();
     }
   });
-  while (written < to) {
-    if (failure !== undefined) throw failure;
-    const png = finished.get(written);
-    if (!png) {
-      await changed;
-      continue;
+  try {
+    while (written < to) {
+      if (failure !== undefined) throw failure;
+      const png = finished.get(written);
+      if (!png) {
+        await changed;
+        continue;
+      }
+      finished.delete(written);
+      await sink(png, written);
+      written++;
+      notify();
     }
-    finished.delete(written);
-    await sink(png, written);
-    written++;
+  } catch (error) {
+    // Stop the workers too: none starts another frame once the output has failed.
+    failure ??= error;
     notify();
+    throw error;
   }
   await Promise.all(workers);
   if (failure !== undefined) throw failure;
