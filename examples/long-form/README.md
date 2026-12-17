@@ -36,4 +36,4 @@ A 2 min 24 s illustrated explainer in five chapters, with a title and a closing 
 - **A new chapter:** a new file in `scenes/`, one line in `film.ts`, one entry in `SCENES` in `index.ts`, and its cues in `copy.ts`. Each scene's beats are timed to its own cues, so moving a scene moves its captions with it.
 - **Checking one chapter:** find its first frame with `Math.round(film.get('oven').start * 30)`, then `still` or `preview --from … --to …` that range.
 
-`verify` reports about 17 freeze intervals, each under a second: reading holds while a caption is up and only small things move (steam, the slowing temperature curves). Every scene keeps something moving, so no hold lasts longer.
+`verify` reports about 18 freeze intervals, each under a second: reading holds while a caption is up and only small things move (steam, the slowing temperature curves). Every scene keeps something moving, so no hold lasts longer.
