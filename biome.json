@@ -14,9 +14,7 @@
   "linter": {
     "rules": {
       "preset": "recommended",
-      "style": { "noNonNullAssertion": "off", "useTemplate": "off" },
-      "suspicious": { "noExplicitAny": "off", "noControlCharactersInRegex": "off" },
-      "complexity": { "useLiteralKeys": "off" }
+      "style": { "noNonNullAssertion": "off" }
     }
   },
   "assist": { "actions": { "source": { "organizeImports": "on" } } }

@@ -20,6 +20,7 @@ export interface Workspace {
   /** Run the CLI; returns the raw process result. */
   cli(...args: string[]): SpawnSyncReturns<string>;
   /** Run the CLI with --json, assert success and parse the result. */
+  // biome-ignore lint/suspicious/noExplicitAny: a command's JSON result, shaped by the command.
   run<T = any>(...args: string[]): T;
   /** Create a production and optionally replace its src/index.ts. */
   production(id: string, options?: CreateOptions, source?: string): Project;

@@ -36,7 +36,7 @@ export function ensureDirectory(path: string): string {
 /** Resolve a relative path below a real root, refusing traversal, symlinks and non-files. */
 export function safeFile(root: string, relative: string): string {
   const parts = relative.split('/');
-  if (parts.some(p => !p || p === '.' || p === '..' || p.includes('\\') || /[\u0000-\u001f]/u.test(p)))
+  if (parts.some(p => !p || p === '.' || p === '..' || p.includes('\\') || /\p{Cc}/u.test(p)))
     throw new FrameError('UNSAFE_PATH', `Invalid local path: ${relative}`);
   requireDirectory(root);
   let path = root;

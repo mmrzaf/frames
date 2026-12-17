@@ -2,6 +2,7 @@
  * A minimal Chrome DevTools Protocol client over one WebSocket. CDP payloads are external JSON;
  * callers check the fields they use.
  */
+// biome-ignore lint/suspicious/noExplicitAny: protocol messages are untyped JSON, read field by field.
 export type Payload = Record<string, any>;
 
 interface Pending {

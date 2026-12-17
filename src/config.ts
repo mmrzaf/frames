@@ -109,12 +109,7 @@ export function parseManifest(raw: unknown, where = 'video.json'): Manifest {
   schemaVersion(value, where);
   exactKeys(value, ['schemaVersion', 'title', ...FORMAT_KEYS], where);
   const title = value.title;
-  if (
-    typeof title !== 'string' ||
-    !title.trim() ||
-    title.length > 200 ||
-    /[\u0000-\u001f\u007f]/u.test(title)
-  )
+  if (typeof title !== 'string' || !title.trim() || title.length > 200 || /\p{Cc}/u.test(title))
     invalid(`${where}.title`, 'expected a non-empty single-line title of at most 200 characters');
   return { schemaVersion: SCHEMA_VERSION, title, ...parseFormat(value, where) };
 }

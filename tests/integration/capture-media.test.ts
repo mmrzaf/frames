@@ -19,6 +19,7 @@ import type { TestContext } from 'node:test';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { captureProfile } from '../../src/capture/index.ts';
+import type { PointerEventSample } from '../../src/capture/page.ts';
 import { hashFile } from '../../src/files.ts';
 import { readMedia } from '../../src/media/index.ts';
 import { createProject, ROOT } from '../../src/project.ts';
@@ -139,12 +140,17 @@ test('offline screenshot: real browser interactions, typing, Enter, mobile pixel
   assert.equal(meta.streams[0]!.height, 360);
   const rgb = pixel(result.output);
   assert.ok(rgb[0] > rgb[2] + 70);
-  const saved = JSON.parse(readFileSync(asset('captures/state/metadata.json'), 'utf8'));
+  const saved = JSON.parse(readFileSync(asset('captures/state/metadata.json'), 'utf8')) as {
+    output: string;
+    source: string;
+    profile: { mobile: boolean };
+    pointerEvents: PointerEventSample[];
+  };
   assert.equal(saved.output, 'assets/captures/state/capture.png');
   assert.equal(saved.source, 'assets/demo.html');
   assert.equal(saved.profile.mobile, true);
-  assert.equal(saved.pointerEvents.filter((e: any) => e.kind === 'click').length, 3);
-  assert.ok(saved.pointerEvents.every((e: any) => e.x >= 0 && e.x < 320 && e.y >= 0 && e.y < 180));
+  assert.equal(saved.pointerEvents.filter(e => e.kind === 'click').length, 3);
+  assert.ok(saved.pointerEvents.every(e => e.x >= 0 && e.x < 320 && e.y >= 0 && e.y < 180));
   const before = readFileSync(result.output);
   assert.equal(
     reject('capture', 'test', '--name', 'state', '--html', 'assets/demo.html').error.code,
@@ -180,7 +186,11 @@ test('silent recording changes state and is consumed as a deterministic render a
   assert.equal(meta.streams[0]!.codec, 'vp9');
   assert.equal(meta.streams[0]!.fps, 8);
   assert.ok(r.repeatedFrames < 14);
-  assert.ok(r.pointerEvents.some((e: any) => e.kind === 'click' && e.time >= 0.35 && e.time < 1.75));
+  assert.ok(
+    (r.pointerEvents as PointerEventSample[]).some(
+      e => e.kind === 'click' && e.time >= 0.35 && e.time < 1.75,
+    ),
+  );
   const first = pixel(r.output, 0),
     last = pixel(r.output, 13);
   assert.ok(first[2] > first[0] + 30, `first ${first}`);
@@ -231,12 +241,18 @@ test('URL capture uses actual navigation and fails closed under managed browser 
     '--json',
   ];
   const exec = promisify(execFile);
-  let result: any;
+  let result: {
+    ok: boolean;
+    source: string;
+    finalUrl: string;
+    output: string;
+    error: { code: string; message: string };
+  };
   try {
     const r = await exec(process.execPath, args, { env, timeout: 60000 });
     result = JSON.parse(r.stdout);
-  } catch (e: any) {
-    result = JSON.parse(e.stdout);
+  } catch (e) {
+    result = JSON.parse((e as { stdout: string }).stdout);
     assert.equal(result.error.code, 'CAPTURE_NAVIGATION');
     assert.match(result.error.message, /ERR_BLOCKED_BY_ADMINISTRATOR/);
     assert.notEqual(
