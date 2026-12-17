@@ -300,7 +300,7 @@ export async function capture(project: Project, opts: CaptureOptions) {
           Math.abs(meta.duration - profile.seconds) > 0.01
         )
           throw new FrameError('INVALID_OUTPUT', 'Unexpected recorded media profile');
-        decodeAll(dest);
+        await decodeAll(dest);
       } else if (script) {
         page.beginActions();
         const run = script;
@@ -314,7 +314,7 @@ export async function capture(project: Project, opts: CaptureOptions) {
       await checkPage();
       const png = join(staged, 'capture.png');
       writeFileSync(png, await shot());
-      decodeAll(png);
+      await decodeAll(png);
       const finalUrl = await page.evaluate<string>('location.href');
       return {
         ok: true,

@@ -4,6 +4,7 @@ import { FrameError } from '../errors.ts';
 import { hashFile } from '../files.ts';
 import { resolveAudio } from '../render/audio.ts';
 import { videoProfile } from '../render/profile.ts';
+import { decodeDeadline } from '../tools.ts';
 import { input, inspectFfmpeg, pngSize, publishReport, runScan } from './report.ts';
 import type { Media, Source } from './source.ts';
 import { audioStream, concise, outputParent, readMedia, videoStream } from './source.ts';
@@ -88,7 +89,7 @@ export function parseSignals(log: string, hasVideo: boolean, hasAudio: boolean) 
     warnings.push({ code: 'true_peak_at_or_above_zero', count: 1, examples: [] });
   return { audio, warnings, intervals: { black, freeze, silence } };
 }
-function scan(media: Media, log: string, audioOnly = false) {
+async function scan(media: Media, log: string, audioOnly = false) {
   const v = audioOnly ? undefined : videoStream(media),
     a = audioStream(media);
   const streams = audioOnly
@@ -115,7 +116,7 @@ function scan(media: Media, log: string, audioOnly = false) {
     );
   if (streams.some(s => s.type === 'video')) args.push('-fps_mode', 'passthrough');
   args.push('-progress', 'pipe:1', '-f', 'null', '-');
-  const result = runScan(args, log);
+  const result = await runScan(args, log, decodeDeadline(media.duration));
   if (!result.ok) return { ok: false as const, error: result.error, frames: null, signals: null };
   if (!result.stdout.includes('progress=end'))
     return {
@@ -148,11 +149,11 @@ interface AudioInspection {
   audio: ReturnType<typeof parseSignals>['audio'];
   warnings: Signal[];
 }
-export function inspectAudio(source: Source, out?: string) {
+export async function inspectAudio(source: Source, out?: string) {
   const sha256 = hashFile(source.path),
     media = readMedia(source.path),
     a = audioStream(media);
-  return publishReport<AudioInspection>(outputParent(source, out), 'audio', (work, target) => {
+  return publishReport<AudioInspection>(outputParent(source, out), 'audio', async (work, target) => {
     const report = join(target, 'report.json');
     if (!a) {
       const result = {
@@ -170,11 +171,11 @@ export function inspectAudio(source: Source, out?: string) {
       return { summary: result, detail: { ...result, media } };
     }
     const log = join(work, 'scan.log'),
-      scanned = scan(media, log, true);
+      scanned = await scan(media, log, true);
     if (!scanned.ok) throw new FrameError('INSPECTION_FAILED', `Audio analysis failed: ${scanned.error}`);
     const png = join(work, 'waveform.png');
     // Bounded waveform image; the original sample rate is used for metrics above.
-    inspectFfmpeg([
+    await inspectFfmpeg([
       ...input(media.path),
       '-filter_complex_threads',
       '2',
@@ -220,12 +221,12 @@ export function inspectAudio(source: Source, out?: string) {
     };
   });
 }
-export function verify(source: Source, out?: string) {
+export async function verify(source: Source, out?: string) {
   const sha256 = hashFile(source.path),
     media = readMedia(source.path),
     v = videoStream(media),
     a = audioStream(media);
-  return publishReport(outputParent(source, out), 'verify', (work, target) => {
+  return publishReport(outputParent(source, out), 'verify', async (work, target) => {
     const errors: string[] = [];
     let expected: null | {
       width: number;
@@ -236,7 +237,7 @@ export function verify(source: Source, out?: string) {
       audio: boolean;
     } = null;
     const log = join(work, 'scan.log');
-    const scanned = scan(media, log);
+    const scanned = await scan(media, log);
     if (!scanned.ok) errors.push(`Decode or signal scan failed: ${scanned.error}`);
     if (v && v.frames !== null && scanned.frames !== null && scanned.frames !== v.frames)
       errors.push(`Decoded frames ${scanned.frames} differ from declared ${v.frames}`);

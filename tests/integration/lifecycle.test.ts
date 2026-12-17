@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { env, solidScene, workspace } from '../helpers.ts';
+import { env, ffmpeg, solidScene, workspace } from '../helpers.ts';
 
 /** Processes whose command line mentions the path: the render's browsers and encoder. */
 const processesUsing = (path: string) =>
@@ -120,4 +120,30 @@ test('processes racing for a lock, one of them over a stale claim: exactly one h
       assert.deepEqual(readdirSync(dir), [], 'every claim and staging file is gone');
     }
   }
+});
+
+test('SIGTERM during a long FFmpeg scan stops it at once and leaves no report scratch', async t => {
+  const w = workspace(t);
+  const video = join(w.root, 'long.mp4');
+  ffmpeg(
+    ...['-f', 'lavfi', '-i', 'testsrc2=s=960x540:r=30:d=90', '-c:v', 'libx264', '-preset', 'ultrafast'],
+    video,
+  );
+  const out = mkdtempSync(join(w.root, 'out-'));
+  const child = spawn(process.execPath, [join(w.root, 'bin', 'frame'), 'verify', video, '--out', out], {
+    env,
+    stdio: 'ignore',
+  });
+  // Stop it once its FFmpeg scan is running, the step that used to block signal handling.
+  const scanning = () =>
+    spawnSync('pgrep', ['-f', '--', `-i ${video}`], { encoding: 'utf8' }).stdout.trim() !== '';
+  for (let i = 0; i < 400 && !scanning(); i++) await sleep(25);
+  assert.ok(scanning(), 'the scan started');
+  const stopped = performance.now();
+  child.kill('SIGTERM');
+  const [code, signal] = await once(child, 'exit');
+  assert.equal(code ?? signal, 143);
+  assert.ok(performance.now() - stopped < 1000, 'handled at once, not after the scan');
+  assert.equal(scanning(), false, 'the FFmpeg scan is stopped too');
+  assert.deepEqual(readdirSync(out), []);
 });

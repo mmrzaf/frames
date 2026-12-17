@@ -152,13 +152,13 @@ test('overview: labeled compact image, actual decoded timestamps, source unchang
   assert.ok(readdirSync(out).every(n => n.startsWith('inspect-')));
   assert.deepEqual(readdirSync(join(r.report, '..')).sort(), ['report.json', 'sheet.png']);
 });
-test('native still and tail fallback preserve decoded pixels and actual PTS', t => {
+test('native still and tail fallback preserve decoded pixels and actual PTS', async t => {
   const { file, out } = fixture(t),
     path = file('colors.mp4');
   colorVideo(path);
-  const first = inspectVisual({ path }, { at: 1.4, out }),
-    second = inspectVisual({ path }, { at: 1.5, out }),
-    tail = inspectVisual({ path }, { at: 2.99, out });
+  const first = await inspectVisual({ path }, { at: 1.4, out }),
+    second = await inspectVisual({ path }, { at: 1.5, out }),
+    tail = await inspectVisual({ path }, { at: 2.99, out });
   assert.deepEqual(pngSize(first.output), { width: 160, height: 90 });
   close(first.samples[0]!.actual, 1.4);
   close(second.samples[0]!.actual, 1.5);
@@ -168,24 +168,24 @@ test('native still and tail fallback preserve decoded pixels and actual PTS', t 
   close(tail.samples[0]!.actual, 2.9);
   assert.ok(pixel(tail.output)[2] > 200);
 });
-test('dense sequence uses half-open seconds and captures color change at requested PTS', t => {
+test('dense sequence uses half-open seconds and captures color change at requested PTS', async t => {
   const { file, out } = fixture(t),
     path = file('colors.mp4');
   colorVideo(path);
-  const r = inspectVisual({ path }, { from: 1.3, to: 1.7, fps: 10, out });
+  const r = await inspectVisual({ path }, { from: 1.3, to: 1.7, fps: 10, out });
   assert.equal(r.kind, 'sequence');
   assert.equal(r.samples.length, 4);
   for (const [i, s] of r.samples.entries()) close(s.actual, 1.3 + i / 10);
   assert.ok(pixel(r.output, 168, 90)[0] > 200);
   assert.ok(pixel(r.output, 2 * 336 + 168, 90)[2] > 200);
 });
-test('comparison pairs matching timeline times and exposes unequal duration and format', t => {
+test('comparison pairs matching timeline times and exposes unequal duration and format', async t => {
   const { file, out } = fixture(t),
     a = file('a.mp4'),
     b = file('b.mp4');
   colorVideo(a, 3);
   colorVideo(b, 2, 90, 160);
-  const r = compareVisual({ path: a }, { path: b }, { samples: 3, out });
+  const r = await compareVisual({ path: a }, { path: b }, { samples: 3, out });
   assert.equal(r.durationDeltaSeconds, -1);
   assert.deepEqual(r.common, { from: 0, to: 2 });
   assert.equal(r.pairs.length, 3);
@@ -195,7 +195,7 @@ test('comparison pairs matching timeline times and exposes unequal duration and 
   assert.ok(pixel(r.output, 168, 140)[0] > 200);
   assert.ok(pixel(r.output, 336 + 168, 140)[0] > 200);
 });
-test('audio scan measures near-full-scale samples, silence interval, loudness and waveform', t => {
+test('audio scan measures near-full-scale samples, silence interval, loudness and waveform', async t => {
   const { file, out, command } = fixture(t),
     path = file('audio.wav');
   ff([
@@ -219,12 +219,12 @@ test('audio scan measures near-full-scale samples, silence interval, loudness an
   assert.ok(silence);
   close(silence.examples[0]!.start, 0);
   close(silence.examples[0]!.end, 0.75, 0.01);
-  const checked = verify({ path }, out);
+  const checked = await verify({ path }, out);
   assert.equal(checked.ok, true);
   assert.equal(checked.decodedFrames, null);
   assert.ok(existsSync(checked.log));
 });
-test('black/freeze warnings are nonfatal; open-ended freezes remain explicit; missing audio is reported', t => {
+test('black/freeze warnings are nonfatal; open-ended freezes remain explicit; missing audio is reported', async t => {
   const { file, out } = fixture(t),
     path = file('black.mp4');
   ff([
@@ -240,7 +240,7 @@ test('black/freeze warnings are nonfatal; open-ended freezes remain explicit; mi
     'yuv420p',
     path,
   ]);
-  const result = verify({ path }, out);
+  const result = await verify({ path }, out);
   assert.equal(result.ok, true);
   assert.equal(result.decodedFrames, 20);
   assert.ok(result.warnings.some(w => w.code === 'black' && w.examples[0]!.duration! > 1));
@@ -248,7 +248,7 @@ test('black/freeze warnings are nonfatal; open-ended freezes remain explicit; mi
   assert.ok(freeze);
   assert.equal(freeze.examples[0]!.start, 0);
   assert.equal(freeze.examples[0]!.end, null);
-  const audio = inspectAudio({ path }, out);
+  const audio = await inspectAudio({ path }, out);
   assert.equal(audio.present, false);
   assert.equal(audio.output, null);
   assert.equal(audio.audio, null);
@@ -264,7 +264,7 @@ test('black/freeze warnings are nonfatal; open-ended freezes remain explicit; mi
   ]);
   assert.deepEqual(parsed.intervals.silence, [{ start: 1, end: 2, duration: 1 }]);
 });
-test('production verification checks current full/preview profile, no fallback on missing final, and detects mismatch', t => {
+test('production verification checks current full/preview profile, no fallback on missing final, and detects mismatch', async t => {
   const { root, file, out } = fixture(t);
   for (const n of ['frame.json', 'template']) cpSync(join(ROOT, n), file(n), { recursive: true });
   mkdirSync(file('videos'));
@@ -280,11 +280,11 @@ test('production verification checks current full/preview profile, no fallback o
   colorVideo(preview, 3, 80, 46);
   assert.equal(resolveSource(root, 'demo').selection, 'preview');
   assert.throws(() => resolveSource(root, 'demo', undefined, true));
-  assert.equal(verify(resolveSource(root, 'demo', 'preview', true), out).ok, true);
+  assert.equal((await verify(resolveSource(root, 'demo', 'preview', true), out)).ok, true);
   const final = join(build, 'final.mp4');
   colorVideo(final);
   const source = resolveSource(root, 'demo', undefined, true);
-  const valid = verify(source, out);
+  const valid = await verify(source, out);
   assert.equal(valid.ok, true);
   assert.equal(valid.expected?.frames, 30);
   assert.equal(valid.decodedFrames, 30);
@@ -292,7 +292,7 @@ test('production verification checks current full/preview profile, no fallback o
   const manifest = join(p.directory, 'video.json'),
     m = JSON.parse(readFileSync(manifest, 'utf8'));
   writeFileSync(manifest, JSON.stringify({ ...m, durationFrames: 31 }));
-  const invalid = verify(resolveSource(root, 'demo', undefined, true), out);
+  const invalid = await verify(resolveSource(root, 'demo', undefined, true), out);
   assert.equal(invalid.ok, false);
   assert.ok(invalid.errors.some(e => e.includes('Expected 31')));
   assert.ok(existsSync(invalid.report));
@@ -337,7 +337,7 @@ test('damaged or invalid input fails safely; CLI errors and output-parent protec
   assert.ok(readdirSync(out).every(n => !n.startsWith('.frame-tmp-')));
   assert.equal(hashFile(path), originalHash);
 });
-test('VFR and nonzero container start report decoded timestamps, not fabricated CFR indices', t => {
+test('VFR and nonzero container start report decoded timestamps, not fabricated CFR indices', async t => {
   const { file, out } = fixture(t),
     path = file('vfr.mp4');
   ff([
@@ -357,9 +357,9 @@ test('VFR and nonzero container start report decoded timestamps, not fabricated 
     'yuv420p',
     path,
   ]);
-  const r = inspectVisual({ path }, { at: 0.8, out });
+  const r = await inspectVisual({ path }, { at: 0.8, out });
   close(r.samples[0]!.actual, 1.5);
-  assert.equal(verify({ path }, out).decodedFrames, 4);
+  assert.equal((await verify({ path }, out)).decodedFrames, 4);
   const offset = file('offset.mp4');
   ff([
     '-f',
@@ -375,14 +375,14 @@ test('VFR and nonzero container start report decoded timestamps, not fabricated 
     offset,
   ]);
   assert.ok(readMedia(offset).start >= 4.99);
-  const shifted = inspectVisual({ path: offset }, { at: 0.7, out });
+  const shifted = await inspectVisual({ path: offset }, { at: 0.7, out });
   close(shifted.samples[0]!.actual, 0.7);
 });
-test('portrait and non-square-pixel contact sheets keep display proportions', t => {
+test('portrait and non-square-pixel contact sheets keep display proportions', async t => {
   const { file, out } = fixture(t),
     portrait = file('portrait.mp4');
   colorVideo(portrait, 2, 90, 160);
-  const p = inspectVisual({ path: portrait }, { samples: 3, out });
+  const p = await inspectVisual({ path: portrait }, { samples: 3, out });
   assert.deepEqual(pngSize(p.output), { width: 3 * 172, height: 308 });
   const wide = file('anamorphic.mp4');
   ff([
@@ -400,10 +400,10 @@ test('portrait and non-square-pixel contact sheets keep display proportions', t 
     'yuv420p',
     wide,
   ]);
-  const w = inspectVisual({ path: wide }, { samples: 1, out });
+  const w = await inspectVisual({ path: wide }, { samples: 1, out });
   assert.deepEqual(pngSize(w.output), { width: 336, height: 118 });
 });
-test('verification decodes extra streams and handles completely silent audio', t => {
+test('verification decodes extra streams and handles completely silent audio', async t => {
   const { file, out } = fixture(t),
     multi = file('multi.mkv');
   ff([
@@ -433,13 +433,13 @@ test('verification decodes extra streams and handles completely silent audio', t
     'pcm_s16le',
     multi,
   ]);
-  const r = verify({ path: multi }, out);
+  const r = await verify({ path: multi }, out);
   assert.equal(r.ok, true);
   assert.equal(r.source.streams, 3);
   assert.equal(r.decodedFrames, 20);
   assert.equal(r.audio?.samplePeakDbfs, null);
   assert.ok(r.warnings.some(w => w.code === 'silence'));
-  const silent = inspectAudio({ path: multi }, out);
+  const silent = await inspectAudio({ path: multi }, out);
   assert.equal(silent.present, true);
   assert.equal(silent.audio?.samplePeakDbfs, null);
   assert.ok(silent.warnings.some(w => w.code === 'silence'));

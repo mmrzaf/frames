@@ -116,38 +116,80 @@ export interface FfmpegOptions {
   log?: string;
 }
 
-/** Run FFmpeg to completion. Errors carry the tail of stderr, which holds the cause. */
-export function runFfmpeg(args: string[], options: FfmpegOptions = {}): { stdout: string; stderr: string } {
+/** Most output FFmpeg may return in memory; diagnostic scans write to a log file instead. */
+const OUTPUT_LIMIT = 1 << 30;
+
+/**
+ * Run FFmpeg to completion. It runs as a child process the event loop keeps serving, so an
+ * interrupt stops it at once. Errors carry the tail of stderr, which holds the cause.
+ */
+export async function runFfmpeg(
+  args: string[],
+  options: FfmpegOptions = {},
+): Promise<{ stdout: Buffer; stderr: string }> {
   const fd = options.log ? openSync(options.log, 'wx') : undefined;
+  const timeoutMs = options.timeoutMs ?? 600_000;
   try {
-    const r = spawnSync(
+    const child = spawn(
       ffmpegPath(),
       ['-hide_banner', '-nostdin', '-nostats', '-v', options.verbose || fd ? 'info' : 'error', '-y', ...args],
-      {
-        encoding: 'utf8',
-        timeout: options.timeoutMs ?? 600_000,
-        maxBuffer: 16 << 20,
-        stdio: ['ignore', 'pipe', fd ?? 'pipe'],
-        env: { ...process.env, LC_ALL: 'C' },
-      },
+      { stdio: ['ignore', 'pipe', fd ?? 'pipe'], env: { ...process.env, LC_ALL: 'C' } },
     );
-    if (r.error || r.status !== 0)
-      throw new FrameError(
-        options.code ?? 'FFMPEG_FAILED',
-        (r.error?.message || r.stderr || `FFmpeg exited ${r.status ?? r.signal}`).slice(-1200),
-      );
-    return { stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+    const disposeInterrupt = onInterrupt(() => child.kill('SIGKILL'));
+    const chunks: Buffer[] = [];
+    let size = 0;
+    let stderr = '';
+    let problem: string | undefined;
+    const stop = (reason: string) => {
+      problem ??= reason;
+      child.kill('SIGKILL');
+    };
+    child.stdout!.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > OUTPUT_LIMIT) stop(`FFmpeg output exceeds ${OUTPUT_LIMIT} bytes`);
+      else chunks.push(chunk);
+    });
+    child.stderr?.setEncoding('utf8').on('data', (chunk: string) => {
+      stderr += chunk;
+      if (stderr.length > 16 << 20) stop('FFmpeg wrote more than 16 MiB of messages');
+    });
+    const timer = setTimeout(() => stop(`FFmpeg did not finish within ${timeoutMs / 1000} s`), timeoutMs);
+    try {
+      const status = await new Promise<number | string>((resolve, reject) => {
+        child.once('error', reject);
+        child.once('close', (code, signal) => resolve(code ?? signal ?? 'unknown'));
+      });
+      if (problem || status !== 0)
+        throw new FrameError(
+          options.code ?? 'FFMPEG_FAILED',
+          (problem ?? (stderr.trim() || `FFmpeg exited ${status}`)).slice(-1200),
+        );
+      return { stdout: Buffer.concat(chunks), stderr };
+    } catch (error) {
+      if (error instanceof FrameError) throw error;
+      throw new FrameError(options.code ?? 'FFMPEG_FAILED', (error as Error).message);
+    } finally {
+      clearTimeout(timer);
+      disposeInterrupt();
+    }
   } finally {
     if (fd !== undefined) closeSync(fd);
   }
 }
 
 /** Decode every audio and video stream; throws when the file is damaged. */
-export function decodeAll(path: string): void {
-  runFfmpeg(['-xerror', ...LOCAL_PROTOCOLS, '-i', path, '-map', '0:v?', '-map', '0:a?', '-f', 'null', '-'], {
-    code: 'INVALID_MEDIA',
-  });
+export async function decodeAll(path: string, timeoutMs?: number): Promise<void> {
+  await runFfmpeg(
+    ['-xerror', ...LOCAL_PROTOCOLS, '-i', path, '-map', '0:v?', '-map', '0:a?', '-f', 'null', '-'],
+    { code: 'INVALID_MEDIA', timeoutMs },
+  );
 }
+
+/**
+ * Time allowed for reading a whole media file: ten minutes plus twice its duration, so a long
+ * video is never cut off by a fixed limit, while a stuck decoder still is.
+ */
+export const decodeDeadline = (seconds: number | null): number => 600_000 + 2000 * (seconds ?? 0);
 
 export interface Encoder {
   /** Write one input frame; resolves when FFmpeg has accepted it (backpressure). */

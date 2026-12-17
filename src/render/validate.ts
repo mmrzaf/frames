@@ -1,5 +1,5 @@
 import { FrameError } from '../errors.ts';
-import { LOCAL_PROTOCOLS, probe, runFfmpeg } from '../tools.ts';
+import { decodeDeadline, LOCAL_PROTOCOLS, probe, runFfmpeg } from '../tools.ts';
 import type { VideoProfile } from './profile.ts';
 
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -11,7 +11,7 @@ export function pngDimensions(buffer: Buffer): { width: number; height: number }
 }
 
 /** Check a finished MP4 against its profile, then decode it completely. */
-export function validateVideo(path: string, profile: VideoProfile, audio: boolean): void {
+export async function validateVideo(path: string, profile: VideoProfile, audio: boolean): Promise<void> {
   const meta = probe(path);
   const video = meta.streams.find(s => s.codec_type === 'video');
   const sound = meta.streams.find(s => s.codec_type === 'audio');
@@ -39,10 +39,8 @@ export function validateVideo(path: string, profile: VideoProfile, audio: boolea
       'INVALID_OUTPUT',
       `Encoded file does not match the requested profile: ${problems.join('; ')}`,
     );
-  runFfmpeg(
+  await runFfmpeg(
     ['-xerror', ...LOCAL_PROTOCOLS, '-i', path, '-map', '0:v:0', '-map', '0:a:0?', '-f', 'null', '-'],
-    {
-      code: 'INVALID_OUTPUT',
-    },
+    { code: 'INVALID_OUTPUT', timeoutMs: decodeDeadline(seconds) },
   );
 }

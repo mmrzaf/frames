@@ -1,10 +1,9 @@
-import { spawnSync } from 'node:child_process';
 import { renameSync, writeFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
-import { FrameError, usage } from '../errors.ts';
+import { FrameError, messageOf, usage } from '../errors.ts';
 import { hashFile, requireFile, safeFile } from '../files.ts';
 import type { Project } from '../project.ts';
-import { decodeAll, ffmpegPath, LOCAL_PROTOCOLS, runFfmpeg } from '../tools.ts';
+import { decodeAll, decodeDeadline, LOCAL_PROTOCOLS, runFfmpeg } from '../tools.ts';
 import { publishAsset } from './asset.ts';
 import { readMedia } from './probe.ts';
 
@@ -117,8 +116,8 @@ export async function prepareMedia(project: Project, opts: PrepareOptions) {
         );
       else args.push('-frames:v', '1', '-c:v', 'png', '-update', '1');
     }
-    runFfmpeg(['-xerror', ...args, output], { code: 'MEDIA_FAILED' });
-    decodeAll(output);
+    await runFfmpeg(['-xerror', ...args, output], { code: 'MEDIA_FAILED' });
+    await decodeAll(output);
     const result = readMedia(output);
     const stream = result.streams[0];
     const problems: string[] = [];
@@ -238,18 +237,15 @@ function onsets(bands: number[][], fps: number): number[] {
  * Write `<asset>.analysis.json` next to a production sound: per-video-frame loudness in three
  * bands plus onset times. Derived data, rewritten on every run; it records the source hash.
  */
-export function analyzeAudio(project: Project, asset: string) {
+export async function analyzeAudio(project: Project, asset: string) {
   if (!asset.startsWith('assets/'))
     usage('Analyze a file below the production assets/ directory', 'e.g. assets/music.wav');
   const source = safeFile(project.directory, asset);
   const media = readMedia(source);
   if (!media.streams.some(s => s.type === 'audio'))
     throw new FrameError('MEDIA_FAILED', `${asset} has no audio stream`);
-  const r = spawnSync(
-    ffmpegPath(),
+  const decoded = await runFfmpeg(
     [
-      '-v',
-      'error',
       ...LOCAL_PROTOCOLS,
       '-i',
       source,
@@ -263,14 +259,13 @@ export function analyzeAudio(project: Project, asset: string) {
       'f32le',
       'pipe:1',
     ],
-    { maxBuffer: 1 << 30, timeout: 300_000 },
-  );
-  if (r.error || r.status !== 0)
-    throw new FrameError(
-      'MEDIA_FAILED',
-      `Cannot decode ${asset}: ${(r.error?.message ?? String(r.stderr)).slice(0, 500)}`,
-    );
-  const pcm = new Float32Array(r.stdout.buffer, r.stdout.byteOffset, Math.floor(r.stdout.byteLength / 4));
+    { code: 'MEDIA_FAILED', timeoutMs: decodeDeadline(media.duration) },
+  ).catch(error => {
+    throw new FrameError('MEDIA_FAILED', `Cannot decode ${asset}: ${messageOf(error).slice(0, 500)}`);
+  });
+  // A fresh copy: the output buffer may start at an offset a Float32Array view cannot use.
+  const bytes = new Uint8Array(decoded.stdout);
+  const pcm = new Float32Array(bytes.buffer, 0, Math.floor(bytes.byteLength / 4));
   const { fps } = project.manifest;
   const frames = Math.ceil((pcm.length / ANALYSIS_RATE) * fps);
   const low = frameRms(biquad(pcm, 'lowpass', 150), fps, frames);

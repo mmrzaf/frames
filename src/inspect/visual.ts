@@ -63,7 +63,12 @@ export function sampleTimes(media: Media, o: VisualOptions) {
   };
 }
 /** First decoded frame at or after requested time; at the tail, use last available frame. */
-function extract(media: Media, time: number, path: string, thumb: boolean): Omit<Sample, 'file'> {
+async function extract(
+  media: Media,
+  time: number,
+  path: string,
+  thumb: boolean,
+): Promise<Omit<Sample, 'file'>> {
   const { stream, start } = videoInterval(media);
   const filters = [
     'showinfo',
@@ -97,13 +102,13 @@ function extract(media: Media, time: number, path: string, thumb: boolean): Omit
     '1',
     path,
   ];
-  let log = inspectFfmpeg(args(time), true).stderr;
+  let log = (await inspectFfmpeg(args(time), true)).stderr;
   let fallback = false;
   if (!existsSync(path)) {
     // Sparse VFR or a time within the last frame's display interval. Only on the tail.
     fallback = true;
-    log = inspectFfmpeg(args(Math.max(start, time - 5), true), true).stderr;
-    if (!existsSync(path) && time - 5 > start) log = inspectFfmpeg(args(start, true), true).stderr;
+    log = (await inspectFfmpeg(args(Math.max(start, time - 5), true), true)).stderr;
+    if (!existsSync(path) && time - 5 > start) log = (await inspectFfmpeg(args(start, true), true)).stderr;
   }
   pngSize(path);
   const timestamps = [...log.matchAll(/\bpts_time:\s*(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)/giu)].map(m =>
@@ -116,13 +121,13 @@ function extract(media: Media, time: number, path: string, thumb: boolean): Omit
  * Lay out PNGs in a labeled grid. Labels must be plain text (letters, digits, spaces, ". s ( ) #");
  * `maxWidth` downsizes larger inputs. Contact sheets stay small enough to read in one look.
  */
-export function contactSheet(
+export async function contactSheet(
   files: string[],
   labels: string[],
   columns: number,
   output: string,
   maxWidth?: number,
-): { width: number; height: number } {
+): Promise<{ width: number; height: number }> {
   const sizes = files.map(f => {
     const size = pngSize(f);
     if (!maxWidth || size.width <= maxWidth) return size;
@@ -142,7 +147,7 @@ export function contactSheet(
       `${files.map((_, i) => `[v${i}]`).join('')}xstack=inputs=${files.length}:layout=${layout}:fill=0x141820[out]`,
     );
   }
-  inspectFfmpeg([
+  await inspectFfmpeg([
     ...files.flatMap(input),
     ...[
       '-filter_complex',
@@ -173,20 +178,21 @@ function sheet(work: string, samples: Sample[], columns: number, compare = false
     join(work, 'sheet.png'),
   );
 }
-export function inspectVisual(source: Source, opts: VisualOptions = {}) {
+export async function inspectVisual(source: Source, opts: VisualOptions = {}) {
   const sha256 = hashFile(source.path),
     media = readMedia(source.path),
     plan = sampleTimes(media, opts);
-  return publishReport(outputParent(source, opts.out), 'inspect', (work, target) => {
-    const samples = plan.times.map((time, i) => {
+  return publishReport(outputParent(source, opts.out), 'inspect', async (work, target) => {
+    const samples: Sample[] = [];
+    for (const [i, time] of plan.times.entries()) {
       const file = plan.kind === 'frame' ? 'frame.png' : `sample-${i}.png`;
-      return { ...extract(media, time, join(work, file), plan.kind !== 'frame'), file };
-    });
+      samples.push({ ...(await extract(media, time, join(work, file), plan.kind !== 'frame')), file });
+    }
     const filename = plan.kind === 'frame' ? 'frame.png' : 'sheet.png';
     const dimensions =
       plan.kind === 'frame'
         ? pngSize(join(work, filename))
-        : sheet(work, samples, Math.min(4, samples.length));
+        : await sheet(work, samples, Math.min(4, samples.length));
     if (plan.kind !== 'frame') for (const s of samples) rmSync(join(work, s.file));
     if (hashFile(source.path) !== sha256)
       throw new FrameError('INPUT_CHANGED', 'Media changed during inspection');
@@ -211,7 +217,7 @@ export function inspectVisual(source: Source, opts: VisualOptions = {}) {
     };
   });
 }
-export function compareVisual(
+export async function compareVisual(
   a: Source,
   b: Source,
   opts: {
@@ -235,14 +241,14 @@ export function compareVisual(
   const times = Array.from({ length: count }, (_, i) =>
     round(count === 1 ? start : start + ((last - start) * i) / (count - 1)),
   );
-  return publishReport(outputParent(a, opts.out), 'compare', (work, target) => {
-    const samples = times.flatMap((time, i) =>
-      [left, right].map((media, j) => {
+  return publishReport(outputParent(a, opts.out), 'compare', async (work, target) => {
+    const samples: Sample[] = [];
+    for (const [i, time] of times.entries())
+      for (const [j, media] of [left, right].entries()) {
         const file = `sample-${i}-${j}.png`;
-        return { ...extract(media, time, join(work, file), true), file };
-      }),
-    );
-    const dimensions = sheet(work, samples, 2, true);
+        samples.push({ ...(await extract(media, time, join(work, file), true)), file });
+      }
+    const dimensions = await sheet(work, samples, 2, true);
     for (const s of samples) rmSync(join(work, s.file));
     const pairs = times.map((requested, i) => ({
       requested,

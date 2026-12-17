@@ -53,9 +53,13 @@ export async function doctor(root: string): Promise<DoctorReport> {
   const checks: Check[] = [];
   const add = (name: string, status: Check['status'], detail: string) =>
     checks.push({ name, status, detail });
-  const attempt = (name: string, run: () => string, failure: Check['status'] = 'error') => {
+  const attempt = async (
+    name: string,
+    run: () => string | Promise<string>,
+    failure: Check['status'] = 'error',
+  ) => {
     try {
-      add(name, 'ok', run());
+      add(name, 'ok', await run());
     } catch (error) {
       add(name, failure, messageOf(error));
     }
@@ -71,12 +75,12 @@ export async function doctor(root: string): Promise<DoctorReport> {
     process.platform === 'linux' ? 'ok' : 'warning',
     `${process.platform}/${process.arch}; Linux is the tested platform`,
   );
-  attempt('workspace', () => {
+  await attempt('workspace', () => {
     workspace(root);
     requireFile(join(root, 'template', 'index.ts'));
     return 'frame.json and the production template are readable';
   });
-  attempt(
+  await attempt(
     'disk',
     () => {
       const s = statfsSync(root, { bigint: true });
@@ -156,19 +160,19 @@ export async function doctor(root: string): Promise<DoctorReport> {
   add('ffmpeg', ffmpeg.ok ? 'ok' : 'error', `${ffmpeg.executable}: ${ffmpeg.version}`);
   add('ffprobe', ffprobe.ok ? 'ok' : 'error', `${ffprobe.executable}: ${ffprobe.version}`);
   if (ffmpeg.ok) {
-    attempt('encoders', () => {
-      const { stdout } = runFfmpeg(['-encoders']);
+    await attempt('encoders', async () => {
+      const stdout = (await runFfmpeg(['-encoders'])).stdout.toString();
       const missing = ENCODERS.filter(
         name => !new RegExp(`^\\s*[VAS][A-Z.]{5}\\s+${name}\\s`, 'mu').test(stdout),
       );
       if (missing.length) throw Error(`Missing ${missing.join(', ')}; install a full FFmpeg build`);
       return 'H.264, AAC, VP9, PCM and PNG';
     });
-    attempt('filters', () => {
-      const { stdout } = runFfmpeg(['-filters']);
+    await attempt('filters', async () => {
+      const stdout = (await runFfmpeg(['-filters'])).stdout.toString();
       const missing = FILTERS.filter(name => !new RegExp(`^\\s*[A-Z.]{3}\\s+${name}\\s`, 'mu').test(stdout));
       if (missing.length) throw Error(`Missing ${missing.join(', ')}; install a full FFmpeg build`);
-      runFfmpeg([
+      await runFfmpeg([
         '-f',
         'lavfi',
         '-i',

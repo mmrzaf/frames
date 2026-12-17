@@ -28,12 +28,13 @@ export const inspectFfmpeg = (args: string[], verbose = false) =>
  * Run a diagnostic scan with its verbose output on disk, not in memory or the agent's context.
  * A failed scan is a result, not an exception: verification reports it.
  */
-export function runScan(
+export async function runScan(
   args: string[],
   log: string,
-): { ok: true; stdout: string; text: string } | { ok: false; error: string } {
+  timeoutMs: number,
+): Promise<{ ok: true; stdout: string; text: string } | { ok: false; error: string }> {
   try {
-    const { stdout } = runFfmpeg(['-xerror', ...args], { log });
+    const stdout = (await runFfmpeg(['-xerror', ...args], { log, timeoutMs })).stdout.toString();
     if (statSync(log).size > 16 << 20) return { ok: false, error: `Diagnostic log exceeds 16 MiB: ${log}` };
     return { ok: true, stdout, text: readFileSync(log, 'utf8') };
   } catch (error) {
@@ -57,16 +58,16 @@ export function pngSize(path: string): { width: number; height: number } {
  * Build a report in a private directory and publish it under a unique name in one rename, so a
  * reader never sees a half-written report. `make` receives the work directory and the final one.
  */
-export function publishReport<T extends object>(
+export async function publishReport<T extends object>(
   parent: string,
   kind: string,
-  make: (work: string, target: string) => { summary: T; detail: object },
-): T {
+  make: (work: string, target: string) => Promise<{ summary: T; detail: object }>,
+): Promise<T> {
   const work = mkdtempSync(join(parent, '.frame-tmp-report-'));
   const target = join(parent, `${kind}-${basename(work).slice('.frame-tmp-report-'.length)}`);
   const dispose = onInterrupt(() => rmSync(work, { recursive: true, force: true }));
   try {
-    const result = make(work, target);
+    const result = await make(work, target);
     writeFileSync(join(work, 'report.json'), json(result.detail), { flag: 'wx' });
     renameSync(work, target);
     return result.summary;

@@ -283,7 +283,7 @@ export async function renderVideo(
         await encoder.abort();
         throw error;
       }
-      validateVideo(temporary, profile, tracks.length > 0);
+      await validateVideo(temporary, profile, tracks.length > 0);
       if (key && fingerprint(project, profile, tools, fonts!) !== key)
         throw new FrameError('INPUT_CHANGED', 'Source or assets changed during the render', {
           hint: 'Render again once edits are finished.',

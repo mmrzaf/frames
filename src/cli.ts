@@ -211,7 +211,7 @@ const commands: Record<string, Command> = {
       if (result.stills.length > 1) {
         sheet = join(project.directory, 'build', 'stills.png');
         const fps = project.manifest.fps;
-        contactSheet(
+        await contactSheet(
           result.stills.map(s => s.output),
           result.stills.map(s => `frame ${s.frame}  ${(s.frame / fps).toFixed(2)}s`),
           Math.min(3, result.stills.length),
@@ -353,7 +353,7 @@ const commands: Record<string, Command> = {
         return 0;
       }
       if (sub === 'analyze' && extra !== undefined) {
-        const result = analyzeAudio(loadProject(c.root, target), extra);
+        const result = await analyzeAudio(loadProject(c.root, target), extra);
         c.print(
           result,
           `Analyzed ${result.seconds} s into ${result.frames} frames, ${result.onsets} onsets: ${rel(c.root, result.output)}\nImport it in src: import analysis from '../${result.asset}' with { type: 'json' };`,
@@ -387,7 +387,7 @@ const commands: Record<string, Command> = {
       if (v.audio === true) {
         if (['samples', 'at', 'from', 'to', 'fps'].some(k => v[k] !== undefined))
           usage('--audio cannot be combined with frame options');
-        const r = inspectAudio(source, out);
+        const r = await inspectAudio(source, out);
         const a = r.audio;
         c.print(
           r,
@@ -397,7 +397,7 @@ const commands: Record<string, Command> = {
         );
         return 0;
       }
-      const r = inspectVisual(source, {
+      const r = await inspectVisual(source, {
         at: decimal(v.at, 'at'),
         from: decimal(v.from, 'from'),
         to: decimal(v.to, 'to'),
@@ -421,7 +421,7 @@ const commands: Record<string, Command> = {
     positionals: [2, 2],
     async run(c) {
       const [a, b] = c.positionals as [string, string];
-      const r = compareVisual(resolveSource(c.root, a), resolveSource(c.root, b), {
+      const r = await compareVisual(resolveSource(c.root, a), resolveSource(c.root, b), {
         samples: integer(c.values.samples, 'samples'),
         out: text(c.values.out),
       });
@@ -438,7 +438,7 @@ const commands: Record<string, Command> = {
     options: { source: string, out: string },
     positionals: [1, 1],
     async run(c) {
-      const r = verify(
+      const r = await verify(
         resolveSource(c.root, c.positionals[0]!, text(c.values.source), true),
         text(c.values.out),
       );
