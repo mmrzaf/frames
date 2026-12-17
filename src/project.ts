@@ -1,5 +1,5 @@
 import { constants, copyFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   type Format,
@@ -19,11 +19,18 @@ export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 /** Productions live in videos/ (yours) and examples/ (bundled references, IDs start "examples/"). */
 const EXAMPLES = 'examples';
 const ENTRY = 'src/index.ts';
+/**
+ * The folder beside productions that they share: components, style, fonts, sound. A series keeps
+ * its kit in videos/<series>/shared/. It is not a production, and no ID may use the name.
+ */
+const SHARED = 'shared';
 
 export interface Project {
   id: string;
   directory: string;
   manifest: Manifest;
+  /** The shared/ folder beside the production, when there is one. */
+  shared: string | null;
 }
 
 export interface Discovery {
@@ -40,6 +47,11 @@ export function validateId(id: string): string[] {
     throw new FrameError('INVALID_ID', `Invalid production ID "${id}"`, {
       exitCode: 2,
       hint: 'Use lowercase letters, digits and hyphens, with optional "/" groups, e.g. promo/intro.',
+    });
+  if (parts.includes(SHARED))
+    throw new FrameError('INVALID_ID', `"${SHARED}" is reserved for the folder productions share`, {
+      exitCode: 2,
+      hint: 'Choose another name.',
     });
   return parts;
 }
@@ -80,7 +92,8 @@ export function loadProject(root: string, id: string): Project {
   }
   const manifest = parseManifest(readJson(join(directory, 'video.json')), `${id}/video.json`);
   requireFile(join(directory, ENTRY));
-  return { id, directory, manifest };
+  const shared = join(dirname(directory), SHARED);
+  return { id, directory, manifest, shared: stat(shared) ? requireDirectory(shared) : null };
 }
 
 export interface CreateOptions extends Partial<Format> {
@@ -134,7 +147,7 @@ export function discover(root: string): Discovery {
       a.name.localeCompare(b.name),
     );
     for (const entry of entries) {
-      if (entry.name.startsWith('.') || entry.name === 'build') continue;
+      if (entry.name.startsWith('.') || entry.name === 'build' || entry.name === SHARED) continue;
       const id = [...prefix, entry.name].join('/');
       if (entry.isSymbolicLink()) {
         result.invalid.push({ id, error: 'symbolic links are not followed' });

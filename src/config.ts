@@ -123,8 +123,8 @@ export function parseAudio(raw: unknown, durationSeconds: number, where = 'audio
     const at = `${where}[${i}]`;
     const t = object(item, at);
     exactKeys(t, ['asset'], at, TRACK_KEYS);
-    if (typeof t.asset !== 'string' || !t.asset.startsWith('assets/'))
-      invalid(`${at}.asset`, 'expected a path below assets/');
+    if (typeof t.asset !== 'string' || !/^(assets|\.\.\/shared)\//u.test(t.asset))
+      invalid(`${at}.asset`, 'expected a path below assets/ or ../shared/');
     const optional = (key: string, fallback: number, max: number) =>
       t[key] === undefined ? fallback : number(t[key], 0, max, `${at}.${key}`);
     const start = optional('start', 0, durationSeconds);

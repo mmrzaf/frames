@@ -11,14 +11,14 @@ An optional `audio.json` beside `video.json` is the whole sound design: up to 64
 ]
 ```
 
-| Field               | Default        | Meaning                                            |
-| ------------------- | -------------- | -------------------------------------------------- |
-| `asset`             | required       | file below `assets/`                               |
-| `start`             | 0              | when the track starts in the video; before the end |
-| `trimStart`         | 0              | skip this much of the source; less than its length |
-| `duration`          | rest of source | how much to play                                   |
-| `gain`              | 1              | 0..8                                               |
-| `fadeIn`, `fadeOut` | 0              | seconds; together they fit in the played part      |
+| Field               | Default        | Meaning                                                     |
+| ------------------- | -------------- | ----------------------------------------------------------- |
+| `asset`             | required       | file below `assets/`, or `../shared/` ([series](series.md)) |
+| `start`             | 0              | when the track starts in the video; before the end          |
+| `trimStart`         | 0              | skip this much of the source; less than its length          |
+| `duration`          | rest of source | how much to play                                            |
+| `gain`              | 1              | 0..8                                                        |
+| `fadeIn`, `fadeOut` | 0              | seconds; together they fit in the played part               |
 
 Tracks are delayed sample-accurately, clipped to the video's end, and cut to the rendered range for partial renders. Nothing normalizes or limits the mix: set gains so the sum does not clip, and check with `inspect <id> --source final --audio`. Browser audio is muted; sound only comes from `audio.json`.
 

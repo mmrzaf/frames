@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { hashFile } from '../../src/files.ts';
@@ -75,6 +83,55 @@ export function render({ root, frame, asset }: { root: HTMLElement; frame: numbe
   );
   assert.equal(w.run('render', 'demo').cached, false, 'an asset change invalidates the cache');
   assert.ok(buildIsClean(p.directory));
+});
+
+test('productions in a group share its shared/ folder: modules, files and sound', t => {
+  const w = workspace(t);
+  const scene = `import { brand } from '../../shared/style.ts';
+export function render({ root }: { root: HTMLElement }) {
+  root.innerHTML = '<div style="position:absolute;inset:0;background:' + brand + '"></div><img style="position:absolute;width:40px;height:40px" src="/shared/mark.svg">';
+}`;
+  const one = w.production('show/ep01', {}, scene);
+  w.production('show/ep02', {}, scene);
+  const shared = join(w.root, 'videos', 'show', 'shared');
+  mkdirSync(shared);
+  writeFileSync(join(shared, 'style.ts'), "export const brand: string = '#ff0000';\n");
+  writeFileSync(
+    join(shared, 'mark.svg'),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#0000ff"/></svg>',
+  );
+  writeTone(join(shared, 'sting.wav'), 0.5, 440);
+  writeFileSync(join(one.directory, 'audio.json'), JSON.stringify([{ asset: '../shared/sting.wav' }]));
+
+  assert.deepEqual(
+    w.run('list').productions.map((p: { id: string }) => p.id),
+    ['show/ep01', 'show/ep02'],
+    'shared/ is not a production',
+  );
+  for (const id of ['show/ep01', 'show/ep02']) {
+    const still = w.run('still', id, '--at', '0').stills[0].output;
+    assert.deepEqual(pixel(still, 100, 100), [255, 0, 0], `${id} uses the shared style`);
+    assert.deepEqual(pixel(still, 20, 20), [0, 0, 255], `${id} shows the shared image`);
+  }
+  const first = w.run('render', 'show/ep01');
+  assert.equal(first.audioTracks, 1, 'the shared sound is mixed');
+  assert.equal(w.run('render', 'show/ep01').cached, true);
+  writeFileSync(join(shared, 'style.ts'), "export const brand: string = '#00ff00';\n");
+  const second = w.run('render', 'show/ep01');
+  assert.equal(second.cached, false, 'editing the shared kit re-renders the productions using it');
+  assert.ok(averageColor(second.output)[1] > 200);
+  assert.equal(w.cli('new', 'show/shared').status, 2, 'the name is reserved');
+
+  const refused = (...args: string[]) => JSON.parse(w.cli(...args, '--json').stdout).error.code;
+  writeFileSync(
+    join(one.directory, 'audio.json'),
+    JSON.stringify([{ asset: '../shared/../ep02/video.json' }]),
+  );
+  assert.equal(refused('render', 'show/ep01'), 'UNSAFE_PATH', 'audio cannot leave shared/');
+  writeFileSync(join(one.directory, 'audio.json'), JSON.stringify([{ asset: '../shared/sting.wav' }]));
+  rmSync(join(shared, 'sting.wav'));
+  symlinkSync(join(one.directory, 'video.json'), join(shared, 'sting.wav'));
+  assert.equal(refused('render', 'show/ep01'), 'UNSAFE_PATH', 'a link inside shared/ is not followed');
 });
 
 test('images are checked in the frames that show them, and only there', t => {

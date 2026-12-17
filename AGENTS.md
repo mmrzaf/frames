@@ -25,6 +25,7 @@ Each step is done when its PNG was opened and looked at, or its command reported
 - Starting any production: [guide](docs/guide.md) (also `./bin/frame help workflow`).
 - Easing, springs, scenes, noise: [motion](docs/motion.md).
 - Over a minute, or many scenes: [long-form](docs/long-form.md).
+- Several videos sharing a look or components: [series](docs/series.md).
 - Sound, footage, music-driven visuals: [audio and media](docs/audio-media.md).
 - Recording an app or web page: [capture](docs/capture.md).
 - Exact review semantics: [inspection](docs/inspection.md). Speed, cache, workers: [rendering](docs/rendering.md).

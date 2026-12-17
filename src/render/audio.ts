@@ -21,7 +21,12 @@ export function resolveAudio(project: Project): ResolvedTrack[] {
   const tracks = parseAudio(readJson(path), durationFrames / fps, `${project.id}/audio.json`);
   return tracks.map((track, i) => {
     const where = `${project.id}/audio.json[${i}]`;
-    const file = safeFile(project.directory, track.asset);
+    const file = track.asset.startsWith('../shared/')
+      ? safeFile(
+          project.shared ?? join(project.directory, '..', 'shared'),
+          track.asset.slice('../shared/'.length),
+        )
+      : safeFile(project.directory, track.asset);
     const meta = probe(file);
     const stream = meta.streams.find(s => s.codec_type === 'audio');
     if (!stream) throw new FrameError('INVALID_AUDIO', `${where}: ${track.asset} has no audio stream`);

@@ -40,11 +40,15 @@ export function audioCue(
   fps: number,
   options: Omit<AudioTrack, 'asset' | 'start'> = {},
 ): AudioTrack {
+  const local = /^(?:assets|\.\.\/shared)\//u.exec(asset);
   if (
-    !asset.startsWith('assets/') ||
-    asset.split('/').some(p => !p || p === '.' || p === '..' || p.includes('\\') || /\p{Cc}/u.test(p))
+    !local ||
+    asset
+      .slice(local[0].length)
+      .split('/')
+      .some(p => !p || p === '.' || p === '..' || p.includes('\\') || /\p{Cc}/u.test(p))
   )
-    throw new RangeError('audio asset must be below assets/');
+    throw new RangeError('audio asset must be below assets/ or ../shared/');
   if (!Number.isSafeInteger(frame) || frame < 0) throw new RangeError('frame must be a nonnegative integer');
   const { trimStart, duration, gain, fadeIn, fadeOut } = options;
   for (const [name, value] of Object.entries({ trimStart, duration, gain, fadeIn, fadeOut }))

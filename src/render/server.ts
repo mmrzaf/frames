@@ -13,6 +13,7 @@ import { type Project, ROOT } from '../project.ts';
  *   /__frame/<file>.ts    the runtime and the @frame/motion helpers, type-stripped
  *   /src/<path>           the production's source; .ts is type-stripped
  *   /assets/<path>        the production's assets, with byte ranges for media
+ *   /shared/<path>        the shared/ folder beside the production, if any; .ts is type-stripped
  * Extra routes (the studio) are passed in by the caller.
  */
 const MIME: Record<string, string> = {
@@ -161,6 +162,9 @@ export async function serve(project: Project, options: ServerOptions): Promise<A
       } else if (pathname.startsWith('/src/') || pathname.startsWith('/assets/')) {
         file = safeFile(project.directory, pathname.slice(1));
         typescript = pathname.startsWith('/src/') && file.endsWith('.ts');
+      } else if (pathname.startsWith('/shared/') && project.shared) {
+        file = safeFile(project.shared, pathname.slice('/shared/'.length));
+        typescript = file.endsWith('.ts');
       }
       if (!file) {
         res.writeHead(pathname === '/favicon.ico' ? 204 : 404).end();

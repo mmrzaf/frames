@@ -35,8 +35,24 @@ test('production IDs are portable lowercase paths with optional groups', () => {
     'a.b',
     'ä',
     `${'a'.repeat(65)}`,
+    'shared',
+    'series/shared',
+    'shared/intro',
   ])
     assert.throws(() => validateId(id), { code: 'INVALID_ID' }, id);
+});
+
+test('a shared/ folder belongs to the productions beside it and must be a real directory', t => {
+  const w = workspace(t);
+  const one = createProject(w.root, 'show/ep01');
+  assert.equal(one.shared, null);
+  mkdirSync(join(w.root, 'videos', 'show', 'shared', 'nested'), { recursive: true });
+  writeFileSync(join(w.root, 'videos', 'show', 'shared', 'nested', 'video.json'), '{}');
+  assert.equal(loadProject(w.root, 'show/ep01').shared, join(w.root, 'videos', 'show', 'shared'));
+  assert.deepEqual(discover(w.root), { projects: [loadProject(w.root, 'show/ep01')], invalid: [] });
+  rmSync(join(w.root, 'videos', 'show', 'shared'), { recursive: true });
+  symlinkSync(tmpdir(), join(w.root, 'videos', 'show', 'shared'));
+  assert.throws(() => loadProject(w.root, 'show/ep01'), { code: 'UNSAFE_PATH' });
 });
 
 test('new writes a complete production from the template and discovery finds it', t => {

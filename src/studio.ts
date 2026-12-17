@@ -6,7 +6,7 @@ import { loadProject, type Project } from './project.ts';
 import { hostDocument, serve } from './render/server.ts';
 
 /** A cheap change token: names, sizes and modification times of every production input. */
-function inputVersion(directory: string): string {
+function inputVersion(project: Project): string {
   const hash = createHash('sha256');
   const walk = (path: string) => {
     const s = stat(path);
@@ -14,7 +14,8 @@ function inputVersion(directory: string): string {
     hash.update(`${path}:${s.size}:${s.mtimeMs}\n`);
     if (s.isDirectory()) for (const name of readdirSync(path).sort()) walk(join(path, name));
   };
-  for (const name of ['video.json', 'src', 'assets']) walk(join(directory, name));
+  for (const name of ['video.json', 'src', 'assets']) walk(join(project.directory, name));
+  if (project.shared) walk(project.shared);
   return hash.digest('hex').slice(0, 16);
 }
 
@@ -134,7 +135,7 @@ export async function studio(
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(hostDocument(project));
       },
       '/__frame/version': (_req, res) => {
-        res.writeHead(200, { 'Content-Type': 'text/plain' }).end(inputVersion(project.directory));
+        res.writeHead(200, { 'Content-Type': 'text/plain' }).end(inputVersion(project));
       },
     },
   });

@@ -23,7 +23,7 @@ One Node process per command. It runs headless Chromium for pixels and FFmpeg fo
 ## Contracts
 
 - **Production → engine:** `src/index.ts` exports `render(ctx)` and optionally `setup(ctx)`; `video.json` is parsed exactly: unknown, missing or mistyped fields are refused, never coerced.
-- **Engine → browser:** the host page carries the format as JSON; `/__frame/runtime.ts` installs the determinism shims, imports the entry and exposes `window.__frame.{boot, render(frame)}`. Only `src/`, `assets/` and engine modules are served, from loopback.
+- **Engine → browser:** the host page carries the format as JSON; `/__frame/runtime.ts` installs the determinism shims, imports the entry and exposes `window.__frame.{boot, render(frame)}`. Only `src/`, `assets/`, the group's `shared/` and engine modules are served, from loopback.
 - **Frame ownership:** a frame's pixels depend on its index alone. This is what makes parallel workers, `still` and ranges correct, and it is tested by comparing per-frame hashes across worker counts.
 - **One writer:** `build/.lock` serializes renders, stills and clean on a production; `assets/<category>/.lock` serializes bundle publishing. Outputs are written in a scratch directory and renamed into place; renames replace symlinks rather than following them.
 - **Survive interruption:** every child process and scratch directory is registered for cleanup on SIGINT/SIGTERM/SIGHUP. A SIGKILLed owner leaves a lock with its pid and scratch path; the next acquirer sees the pid is dead, kills processes whose command line names that scratch path, and removes it.
@@ -48,6 +48,7 @@ Runtime: none beyond Node ≥ 22.18 (native type stripping), Chromium and FFmpeg
 ## Non-goals
 
 - A component framework, scene graph, timeline editor or DSL. Productions are ordinary web code.
+- A series or project manager. A series is a group of productions with a `shared/` folder.
 - Real-time playback or audio synthesis in the browser. Sound is mixed from files.
 - Isolating hostile code. Productions are trusted; the sandbox, CSP and path checks prevent accidents.
 - Bit-identical output across hosts. Fonts, browser builds and GPUs differ; the cache key records what can be seen.

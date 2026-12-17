@@ -43,6 +43,8 @@ test('the production server: exact byte ranges, stripped modules, nothing but it
     '/brief.md',
     '/__frame/../video.json',
     '/__frame/motion/../../cli.ts',
+    '/shared/kit.ts',
+    '/shared/%2e%2e%2fdemo%2fvideo.json',
   ])
     assert.equal((await get(path)).status, 404, path);
   assert.equal((await get('/assets/data.txt', { method: 'POST' })).status, 405);

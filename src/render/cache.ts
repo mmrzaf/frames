@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { FrameError } from '../errors.ts';
 import { hashFile, json, stat } from '../files.ts';
 import { type Project, ROOT } from '../project.ts';
@@ -58,6 +58,7 @@ export function fingerprint(
 ): string {
   const inputs: Record<string, string> = {};
   for (const name of ['video.json', 'audio.json', 'src', 'assets']) hashTree(project.directory, name, inputs);
+  if (project.shared) hashTree(dirname(project.shared), basename(project.shared), inputs);
   const engine: Record<string, string> = {};
   for (const name of ['src', 'package-lock.json']) hashTree(ROOT, name, engine);
   const environment = Object.fromEntries(
