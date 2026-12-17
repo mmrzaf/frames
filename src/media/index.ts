@@ -195,7 +195,7 @@ function frameRms(x: Float32Array, fps: number, frames: number): number[] {
   return out;
 }
 
-/** Scale to 0..1 by `reference` (default: the series' own peak), rounded to keep files small. */
+/** Scale to 0..1 by `reference` (default: the values' own peak), rounded to keep files small. */
 function normalize(values: number[], reference = peak(values)): number[] {
   const max = Math.max(reference, 1e-9);
   return values.map(v => Math.round((v / max) * 1000) / 1000);

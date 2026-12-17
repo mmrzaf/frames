@@ -32,6 +32,25 @@ npm ci                 # development tools only; Frame has no runtime dependenci
 ./bin/frame render examples/first-light      # render an example
 ```
 
+`new` writes a working `videos/hello/src/index.ts` for you to replace. Every production has the same shape: build once in `setup`, then set everything visible from `time` in `render`, because frames are drawn in parallel and in any order. For example, a title that fades up:
+
+```ts
+import { type FrameContext, type SetupContext, ease, tween } from '@frame/motion';
+
+let title: HTMLElement;
+
+export function setup({ root }: SetupContext) {
+  root.innerHTML =
+    '<h1 style="margin:280px 0;text-align:center;font:700 96px sans-serif;color:#fff">Hello</h1>';
+  title = root.querySelector('h1')!;
+}
+
+export function render({ time }: FrameContext) {
+  title.style.opacity = String(tween(time, 0, 1, 0, 1, ease.outCubic));
+  title.style.transform = `translateY(${tween(time, 0, 1.5, 40, 0, ease.outCubic)}px)`;
+}
+```
+
 ## Commands
 
 | Command                         | Does                                                                                       |

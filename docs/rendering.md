@@ -13,7 +13,7 @@ Video is H.264 yuv420p, BT.709 limited range, MP4 with faststart; audio is 48 kH
 
 ## How a render runs
 
-1. Take `build/.lock`, recheck `video.json`, and serve the production's `src/` and `assets/` on a loopback port. A content security policy and request checks keep the page local.
+1. Take the production's lock (a `build/.lock-*` claim file), recheck `video.json`, and serve the production's `src/`, `assets/` and its group's `shared/` on a loopback port. A content security policy and request checks keep the page local.
 2. Start N headless Chromium workers. Each loads the page, imports `src/index.ts` and runs `setup` once.
 3. Each free worker takes the next frame, runs `render(frame)`, waits for fonts, images, requests and one animation frame, and captures a PNG.
 4. A reorder buffer feeds frames in order to one FFmpeg encoder, with backpressure, so memory stays bounded.
@@ -23,7 +23,7 @@ Video is H.264 yuv420p, BT.709 limited range, MP4 with faststart; audio is 48 kH
 
 ## Cache
 
-`render` and `preview` return the existing file when nothing it depends on changed. The key covers `video.json`, `audio.json`, every file in `src/` and `assets/`, the engine source, the profile, tool versions, the font inventory, and `FRAME_GL`/fontconfig settings. A hit also requires the file to still match its recorded SHA-256. `--fresh` renders anyway. Stills are not cached; they are cheap.
+`render` and `preview` return the existing file when nothing it depends on changed. The key covers `video.json`, `audio.json`, every file in `src/`, `assets/` and the group's `shared/`, the engine source, the profile, tool versions, the font inventory, and `FRAME_GL`/fontconfig settings. A hit also requires the file to still match its recorded SHA-256. `--fresh` renders anyway. Stills are not cached; they are cheap.
 
 ## Performance
 
@@ -44,14 +44,14 @@ Run `npm run bench` to measure your host. Where the time goes, per 1080p frame o
 
 Practical consequences:
 
-- Cost follows pixel count, not scene complexity: a busy scene costs about the same as a simple one at the same size, and a 1080p frame about twice a 720p frame.
+- For DOM, SVG and 2D Canvas scenes, cost follows pixel count more than scene complexity: a busy scene costs about the same as a simple one at the same size, and a 1080p frame about twice a 720p frame. Heavy WebGL is the exception on the default CPU renderer ([procedural](../examples/procedural/) renders 2.7× faster with `FRAME_GL=gpu`).
 - Preview is about 2× faster than final at 1080p, less at small sizes.
 - `still` takes under a second, so check many moments with stills before rendering video.
 - Several renders at once compete for the same cores; run them one after another.
 
 ## Interruption
 
-Ctrl-C, SIGTERM or SIGHUP stop the browsers and encoder, remove scratch files and release the lock (exit 130/143/129). If the process was killed outright, the next command on that production finds the dead owner's lock, stops any processes it left, and continues. Long renders print progress to stderr. Agents can start them in the background and wait for exit.
+Ctrl-C, SIGTERM or SIGHUP stop the browsers and FFmpeg, remove scratch files and release the lock (exit 130/143/129); an unexpected crash runs the same cleanup. If the process was killed outright (SIGKILL), the next command on that production finds the dead owner's lock, stops any processes it left, and continues. Long renders print progress to stderr. Agents can start them in the background and wait for exit.
 
 ## Environment
 
@@ -64,6 +64,6 @@ Ctrl-C, SIGTERM or SIGHUP stop the browsers and encoder, remove scratch files an
 
 ### GPU or CPU
 
-Headless Chromium on Linux draws WebGL with SwiftShader, on the CPU, unless told otherwise; `./bin/frame doctor` prints the renderer it got. That is reproducible on any host but slow for heavy shaders: `examples/procedural` takes 189 s on the CPU and 69 s with `FRAME_GL=gpu` on an Iris Xe laptop. Ordinary DOM and SVG gain less (1080p benchmark: 12.3 s → 10.8 s). GPU output is identical across worker counts on one machine, but may differ between GPUs and drivers, so it stays opt-in. Changing `FRAME_GL` invalidates the render cache.
+Headless Chromium on Linux draws WebGL with SwiftShader, on the CPU, unless told otherwise; `./bin/frame doctor` prints the renderer it got. That is reproducible on any host but slow for heavy shaders: `examples/procedural` takes 189 s on the CPU and 69 s with `FRAME_GL=gpu` on an Iris Xe laptop. Ordinary DOM and SVG gain less (1080p benchmark: 12.3 s → 10.8 s). Some work only makes sense on a GPU: `examples/photoreal` path-traces 128 samples per pixel, about 2 s a frame on the same laptop GPU and minutes on the CPU, so it refuses software WebGL in `setup` with that advice. Do the same in a production that cannot finish on the CPU. GPU output is identical across worker counts on one machine, but may differ between GPUs and drivers, so it stays opt-in. Changing `FRAME_GL` invalidates the render cache.
 
 Productions are trusted code. The loopback server, CSP and path checks prevent accidents (a remote font, a `../` path), not attacks.

@@ -17,7 +17,7 @@ src/
 
 `film.ts` owns time. Scenes receive their local `scene.time` and `scene.progress` from `timeline().at()` and never see absolute time, so moving or lengthening one scene changes no other file. Derive `durationFrames` from `film.duration` once and keep `video.json` in step (the [long-form example](../examples/long-form/) checks this in its test).
 
-`index.ts` builds each scene's DOM once, in `setup`, inside its own layer, and per frame shows the active layers and hides the rest. Hidden layers cost nothing to rasterize.
+`index.ts` builds each scene's DOM once, in `setup`, inside its own layer, and per frame shows the active layers and hides the rest (`display: none`). Hidden layers are not rasterized, and their images are not decoded until a frame shows them. Every worker builds every scene, which stays cheap: measured per worker, 400 hidden scenes of 300 SVG shapes each add about 140 MiB, and 100 hidden 1080p images about 90 MiB, against roughly 300 MiB for the browser itself. Build a scene on first use instead only if its setup is expensive in itself (large Canvas or WebGL buffers).
 
 Copy lives in `data/`, not in markup, so wording changes never touch layout code. Narration-style captions are a cue list: `[{ at: 12.5, text: '…' }]` in scene-local seconds.
 

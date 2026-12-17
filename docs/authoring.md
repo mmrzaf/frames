@@ -60,15 +60,16 @@ A frame must look the same however it was reached. Renders run several browsers 
 
 - Set every visible property in every frame. Persistent elements made in `setup` are fine; state carried over from the previous frame is not.
 - Use `random(seed, index)` or `rng(seed)` from `@frame/motion` for chosen randomness, and `noise(seed, x)` for smooth variation.
-- `Math.random`, `Date` and `performance.now` are made safe anyway: randomness is seeded per frame, and the clock reads the frame time from 2000-01-01. Code that uses them stays reproducible, but cannot carry state between frames.
-- CSS animations are paused and transitions are off; derive motion from `time`. Simulations (physics, particles) must be computed from time zero or in closed form, never stepped across calls.
-- Await anything asynchronous inside `render`. Frame waits for fonts, `<img>` decode and pending requests, and one animation frame, before capturing.
+- `Math.random`, `Date`, `performance.now` and the timestamp given to `requestAnimationFrame` callbacks are made safe anyway: randomness is seeded per frame, and the clocks read the frame time from 2000-01-01. Code that uses them stays reproducible, but cannot carry state between frames.
+- CSS animations are paused, transitions are off, and the page's animation clock is stopped, so `element.animate()` holds its first frame unless you set the animation's `currentTime` from `time` in every frame. Derive motion from `time`. Simulations (physics, particles) must be computed from time zero or in closed form, never stepped across calls.
+- Timers (`setTimeout`, `setInterval`) run in wall-clock time and `crypto` randomness is not seeded: never let them decide what a frame shows.
+- Await anything asynchronous inside `render`. Frame waits for fonts, the decode of every `<img>` on screen, pending requests and one animation frame before capturing; a broken image on screen fails the frame.
 
 Pixels are reproducible on the same host and toolchain, not bit-identical across machines with other fonts, browser builds or GPUs.
 
 ## Assets and fonts
 
-`asset('images/sky.png')` returns the URL of `assets/images/sky.png`; CSS can use `/assets/...` directly. Only the production's own `src/` and `assets/` are served. Remote URLs are blocked, and a missing file fails the render.
+`asset('images/sky.png')` returns the URL of `assets/images/sky.png`; CSS can use `/assets/...` directly. Only the production's own `src/` and `assets/` are served, plus the `shared/` folder beside it ([series](series.md)). Remote URLs are blocked, and a missing file fails the render.
 
 System fonts differ between hosts. For anything that must look the same elsewhere, put the font files (with their license) in `assets/fonts/` and load them with `@font-face`:
 

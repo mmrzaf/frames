@@ -11,7 +11,7 @@ One Node process per command. It runs headless Chromium for pixels and FFmpeg fo
 | `cli.ts`                             | the command table (usage, options, handler, help), JSON envelopes, exit codes                                        |
 | `errors.ts`, `files.ts`              | `FrameError(code, message, hint)`; safe paths (no `..`, no symlinks), hashing, JSON                                  |
 | `config.ts`, `project.ts`            | `frame.json`, `video.json`, `audio.json` parsing; ids, `new`, discovery                                              |
-| `lifecycle.ts`                       | interrupt cleanup registry and signal handlers; `build/.lock` with stale-owner reclaim                               |
+| `lifecycle.ts`                       | interrupt and exit cleanup registry, signal handlers; directory locks with stale-owner reclaim                       |
 | `tools.ts`                           | locating Chromium/FFmpeg/FFprobe, probing, the streaming encoder                                                     |
 | `browser/`                           | CDP client and Chromium process launch                                                                               |
 | `render/`                            | asset server and host page, in-page runtime, render pages, profiles, cache key, audio mix, validation, orchestration |
@@ -25,8 +25,8 @@ One Node process per command. It runs headless Chromium for pixels and FFmpeg fo
 - **Production → engine:** `src/index.ts` exports `render(ctx)` and optionally `setup(ctx)`; `video.json` is parsed exactly: unknown, missing or mistyped fields are refused, never coerced.
 - **Engine → browser:** the host page carries the format as JSON; `/__frame/runtime.ts` installs the determinism shims, imports the entry and exposes `window.__frame.{boot, render(frame)}`. Only `src/`, `assets/`, the group's `shared/` and engine modules are served, from loopback.
 - **Frame ownership:** a frame's pixels depend on its index alone. This is what makes parallel workers, `still` and ranges correct, and it is tested by comparing per-frame hashes across worker counts.
-- **One writer:** `build/.lock` serializes renders, stills and clean on a production; `assets/<category>/.lock` serializes bundle publishing. Outputs are written in a scratch directory and renamed into place; renames replace symlinks rather than following them.
-- **Survive interruption:** every child process and scratch directory is registered for cleanup on SIGINT/SIGTERM/SIGHUP. A SIGKILLed owner leaves a lock with its pid and scratch path; the next acquirer sees the pid is dead, kills processes whose command line names that scratch path, and removes it.
+- **One writer:** a lock on `build/` serializes renders, stills and clean on a production; a lock on `assets/<category>/` serializes bundle publishing. Each contender writes its own claim file (`.lock-<random>`, recording pid, process start time and scratch path) and withdraws if it finds another live claim; nobody deletes a live claim, so two holders are impossible. Outputs are written in a scratch directory and renamed into place; renames replace symlinks rather than following them.
+- **Survive interruption:** every child process and scratch directory is registered for cleanup, which runs on SIGINT/SIGTERM/SIGHUP and on any exit that skips it. FFmpeg always runs as an asynchronous child, so a signal is handled at once. A SIGKILLed owner leaves its claim; the next acquirer sees that the process is gone (or that its pid now belongs to a process with another start time), kills processes whose command line names the scratch path, and removes both.
 - **Statuses mean what was checked:** a published video was probed and fully decoded; a cache hit re-hashes the file; `verify` decodes every frame. Nothing reports success from a log line.
 
 ## Render pipeline
