@@ -19,6 +19,16 @@ const EXAMPLES = readdirSync(join(ROOT, 'examples'), { withFileTypes: true })
   .map(entry => entry.name)
   .sort();
 
+/** Every example production: an example folder, or each production in a group (series/ep01). */
+const PRODUCTIONS = EXAMPLES.flatMap(name =>
+  existsSync(join(ROOT, 'examples', name, 'video.json'))
+    ? [name]
+    : readdirSync(join(ROOT, 'examples', name))
+        .filter(child => existsSync(join(ROOT, 'examples', name, child, 'video.json')))
+        .sort()
+        .map(child => `${name}/${child}`),
+);
+
 function withExamples(t: TestContext): Workspace {
   const w = workspace(t);
   for (const name of EXAMPLES)
@@ -50,6 +60,7 @@ test('the catalog lists every example, and every example has its README and post
     'music-driven',
     'photoreal',
     'procedural',
+    'series',
   ]);
   const catalog = readFileSync(join(ROOT, 'examples', 'README.md'), 'utf8');
   for (const name of EXAMPLES) {
@@ -62,7 +73,12 @@ test('the catalog lists every example, and every example has its README and post
 test('every example is listed as valid and draws a still in the middle of the film', t => {
   const w = withExamples(t);
   const listed = w.run<{ productions: { id: string; durationFrames: number }[] }>('list').productions;
-  for (const name of EXAMPLES) {
+  assert.deepEqual(
+    listed.map(p => p.id).filter(id => id.startsWith('examples/')),
+    PRODUCTIONS.map(name => `examples/${name}`),
+    'list shows every example production and nothing else',
+  );
+  for (const name of PRODUCTIONS) {
     const entry = listed.find(p => p.id === `examples/${name}`);
     assert.ok(entry, `list shows examples/${name}`);
     const frame = Math.floor(entry.durationFrames / 2);
@@ -90,6 +106,48 @@ test('long-form: video.json lasts exactly as long as the film timeline', async (
   const { FILM } = await import('../../examples/long-form/src/film.ts');
   const { fps, durationFrames } = manifest('long-form');
   assert.equal(durationFrames, Math.ceil(timeline(FILM).duration * fps));
+});
+
+test('series: every episode lasts exactly as long as its running order, and shares one format', async () => {
+  const { runningOrder } = await import('../../examples/series/shared/running-order.ts');
+  const episodes = PRODUCTIONS.filter(name => name.startsWith('series/'));
+  assert.ok(episodes.length >= 2, 'the series has its episodes');
+  for (const name of episodes) {
+    const { BODY } = await import(`../../examples/${name}/src/film.ts`);
+    const { width, height, fps, durationFrames } = manifest(name);
+    assert.deepEqual([width, height, fps], [1280, 720, 30], `${name} format`);
+    assert.equal(durationFrames, Math.ceil(timeline(runningOrder(BODY)).duration * fps), `${name} duration`);
+    const film = timeline(runningOrder(BODY));
+    const cues = JSON.parse(readFileSync(join(ROOT, 'examples', name, 'audio.json'), 'utf8'));
+    assert.deepEqual(
+      cues.map((cue: { asset: string; start?: number; duration?: number }) => [
+        cue.asset,
+        cue.start ?? 0,
+        cue.duration && (cue.start ?? 0) + cue.duration,
+      ]),
+      [
+        ['../shared/audio/sting.flac', 0, undefined],
+        ['../shared/audio/bed.flac', 1.2, film.duration],
+        ['../shared/audio/sting.flac', film.get('end').start, undefined],
+      ],
+      `${name}: the sting under the ident and the end card, the bed to the last frame`,
+    );
+  }
+});
+
+test('series: the sound generator rewrites the committed sting and bed byte for byte', t => {
+  const out = mkdtempSync(join(tmpdir(), 'frame-series-sound-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  const r = spawnSync(process.execPath, [join(ROOT, 'examples/series/shared/audio/build.ts'), out], {
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
+  assert.equal(r.status, 0, r.stderr);
+  for (const file of ['sting.flac', 'bed.flac'])
+    assert.ok(
+      readFileSync(join(out, file)).equals(readFileSync(join(ROOT, 'examples/series/shared/audio', file))),
+      `${file} differs from the committed sound`,
+    );
 });
 
 test('music-driven: the sound generator rewrites the committed music and score byte for byte', t => {

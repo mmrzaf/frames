@@ -29,3 +29,5 @@ A production sees only the `shared/` folder beside it, never one further up and 
 - Put in `shared/` what must stay the same, and keep each episode's own content (its scenes, words and data) in the episode. A shared function that lays out the episode's running order, such as an ident, the episode's scenes, then an end card, keeps every episode's structure identical.
 - A new episode: `./bin/frame new <series>/ep03` with the series format, then import the kit.
 - Check the kit against every episode after changing it: `still` each episode at the frames that use the changed component.
+
+The [series example](../examples/series/) is a two-episode series built this way.
