@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, renameSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { capture } from './capture/index.ts';
@@ -210,14 +210,21 @@ const commands: Record<string, Command> = {
       let sheet: string | null = null;
       if (result.stills.length > 1) {
         sheet = join(project.directory, 'build', 'stills.png');
+        // Made beside the sheet and renamed over it, so a reader never sees half an image.
+        const staged = join(project.directory, 'build', `.stills-${process.pid}.png`);
         const fps = project.manifest.fps;
-        await contactSheet(
-          result.stills.map(s => s.output),
-          result.stills.map(s => `frame ${s.frame}  ${(s.frame / fps).toFixed(2)}s`),
-          Math.min(3, result.stills.length),
-          sheet,
-          640,
-        );
+        try {
+          await contactSheet(
+            result.stills.map(s => s.output),
+            result.stills.map(s => `frame ${s.frame}  ${(s.frame / fps).toFixed(2)}s`),
+            Math.min(3, result.stills.length),
+            staged,
+            640,
+          );
+          renameSync(staged, sheet);
+        } finally {
+          rmSync(staged, { force: true });
+        }
       }
       c.print(
         { ...result, sheet },
