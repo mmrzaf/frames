@@ -14,6 +14,7 @@ import { basename, join } from 'node:path';
 import { FrameError, messageOf } from '../errors.ts';
 import { json } from '../files.ts';
 import { onInterrupt } from '../lifecycle.ts';
+import { pngDimensions } from '../render/validate.ts';
 import { ffmpegPath, LOCAL_PROTOCOLS, runFfmpeg } from '../tools.ts';
 
 /** FFmpeg input arguments for a trusted local media file. */
@@ -49,9 +50,7 @@ export function pngSize(path: string): { width: number; height: number } {
   } finally {
     closeSync(fd);
   }
-  if (!header.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])))
-    throw new FrameError('INVALID_OUTPUT', `Not a PNG: ${path}`);
-  return { width: header.readUInt32BE(16), height: header.readUInt32BE(20) };
+  return pngDimensions(header);
 }
 
 /**

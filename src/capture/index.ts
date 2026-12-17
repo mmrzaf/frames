@@ -3,11 +3,12 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { launchChromium } from '../browser/chromium.ts';
-import { FrameError, usage } from '../errors.ts';
+import { FrameError, usage, withDeadline } from '../errors.ts';
 import { safeFile } from '../files.ts';
 import { publishAsset } from '../media/asset.ts';
 import { readMedia } from '../media/probe.ts';
 import type { Project } from '../project.ts';
+import { pngDimensions } from '../render/validate.ts';
 import { decodeAll, type Encoder, findChromium, spawnEncoder } from '../tools.ts';
 import { CapturePage } from './page.ts';
 
@@ -84,28 +85,6 @@ export function captureProfile(project: Project, opts: CaptureOptions) {
 function redact(url: string) {
   const u = new URL(url);
   return u.origin + u.pathname;
-}
-function pngSize(buffer: Buffer, w: number, h: number) {
-  if (
-    buffer.length < 24 ||
-    buffer.readUInt32BE(0) !== 0x89504e47 ||
-    buffer.readUInt32BE(16) !== w ||
-    buffer.readUInt32BE(20) !== h
-  )
-    throw new FrameError('INVALID_OUTPUT', 'Capture screenshot size mismatch');
-}
-async function bounded<T>(promise: Promise<T>, ms: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      promise,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new FrameError('CAPTURE_TIMEOUT', 'Capture script timed out')), ms);
-      }),
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
 }
 export async function capture(project: Project, opts: CaptureOptions) {
   const profile = captureProfile(project, opts);
@@ -222,7 +201,9 @@ export async function capture(project: Project, opts: CaptureOptions) {
         maxLagMs = 0;
       const shot = async () => {
         const png = await page.screenshot();
-        pngSize(png, profile.pixelWidth, profile.pixelHeight);
+        const size = pngDimensions(png);
+        if (size.width !== profile.pixelWidth || size.height !== profile.pixelHeight)
+          throw new FrameError('INVALID_OUTPUT', 'Capture screenshot size mismatch');
         return png;
       };
       const recording = profile.frames > 0;
@@ -322,9 +303,11 @@ export async function capture(project: Project, opts: CaptureOptions) {
         decodeAll(dest);
       } else if (script) {
         page.beginActions();
-        await bounded(
-          Promise.resolve().then(() => script!(page)),
-          60000,
+        const run = script;
+        await withDeadline(
+          Promise.resolve().then(() => run(page)),
+          60_000,
+          () => new FrameError('CAPTURE_TIMEOUT', 'Capture script timed out'),
         );
       }
       await page.ready();

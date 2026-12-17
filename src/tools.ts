@@ -1,7 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, closeSync, openSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { FrameError } from './errors.ts';
+import { FrameError, withDeadline } from './errors.ts';
 import { requireFile } from './files.ts';
 import { onInterrupt } from './lifecycle.ts';
 
@@ -188,29 +188,24 @@ export function spawnEncoder(args: string[], log: string): Encoder {
   stdin.on('error', error => {
     failure ??= error;
   });
-  const bounded = <T>(promise: Promise<T>, ms: number, message: string): Promise<T> => {
-    let timer: NodeJS.Timeout | undefined;
-    return Promise.race([
-      promise,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new FrameError('ENCODE_TIMEOUT', message)), ms);
-      }),
-    ]).finally(() => clearTimeout(timer));
-  };
   return {
     async write(buffer) {
       if (failure) throw failure;
-      await bounded(
+      await withDeadline(
         new Promise<void>((resolve, reject) =>
           stdin.write(buffer, e => (e ? reject(failure ?? e) : resolve())),
         ),
         60_000,
-        'FFmpeg stopped accepting frames',
+        () => new FrameError('ENCODE_TIMEOUT', 'FFmpeg stopped accepting frames'),
       );
     },
     async finish() {
       stdin.end();
-      await bounded(completion, 600_000, 'FFmpeg did not finish the file');
+      await withDeadline(
+        completion,
+        600_000,
+        () => new FrameError('ENCODE_TIMEOUT', 'FFmpeg did not finish the file'),
+      );
     },
     async abort() {
       stdin.destroy();
