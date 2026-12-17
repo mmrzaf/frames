@@ -7,7 +7,7 @@ import { probe } from '../../src/tools.ts';
 import { averageColor, ffmpeg, frameHashes, pixel, solidScene, workspace, writeTone } from '../helpers.ts';
 
 const buildIsClean = (directory: string) =>
-  !readdirSync(join(directory, 'build')).some(n => n.startsWith('.frame-tmp-') || n === '.lock');
+  !readdirSync(join(directory, 'build')).some(n => n.startsWith('.frame-tmp-') || n.startsWith('.lock'));
 
 test('stills, preview, final and partial ranges: sizes, frame counts, local imports, images and cache', t => {
   const w = workspace(t);

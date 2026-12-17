@@ -47,6 +47,7 @@ find . \
     ! -name '*.pfx' \
     ! -name '*.log' \
     ! -name '*.pid' \
+    ! -name '.lock-*' \
     ! -name '*.tsbuildinfo' \
     ! -name .eslintcache \
     ! -name '*.tar' \

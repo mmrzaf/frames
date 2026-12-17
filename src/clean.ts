@@ -15,7 +15,7 @@ export function cleanProject(project: Project): { ok: true; id: string; removed:
   const lock = acquireLock(build, 'clean');
   try {
     for (const entry of readdirSync(build))
-      if (entry !== '.lock') rmSync(join(build, entry), { recursive: true, force: true });
+      if (!entry.startsWith('.lock-')) rmSync(join(build, entry), { recursive: true, force: true });
   } finally {
     lock.release();
   }

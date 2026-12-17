@@ -115,26 +115,48 @@ test('symbolic links are never followed for groups, manifests, entries or assets
     assert.throws(() => safeFile(p.directory, bad), { code: 'UNSAFE_PATH' }, bad);
 });
 
-test('locks refuse a live owner and reclaim a dead one', t => {
+/** A lock claim as another process would have written it. */
+function claim(dir: string, fields: object, name = 'a1b2c3d4e5f6'): string {
+  const path = join(dir, `.lock-${name}`);
+  writeFileSync(
+    path,
+    JSON.stringify({
+      pid: process.ppid,
+      start: null,
+      operation: 'render',
+      startedAt: 'then',
+      work: null,
+      ...fields,
+    }),
+  );
+  return path;
+}
+
+test('locks refuse a live owner, including this process, and reclaim a dead or reused one', t => {
   const w = workspace(t);
   const dir = mkdtempSync(join(w.root, 'lock-'));
   const lock = acquireLock(dir, 'first');
-  // Our own pid counts as alive for another acquirer only when written by a different process.
-  writeFileSync(
-    join(dir, '.lock'),
-    JSON.stringify({ pid: process.ppid, operation: 'render', startedAt: 'now', work: null }),
-  );
-  assert.throws(() => acquireLock(dir, 'second'), { code: 'LOCKED' });
-  const work = mkdtempSync(join(dir, 'work-'));
-  writeFileSync(
-    join(dir, '.lock'),
-    JSON.stringify({ pid: 2 ** 22 + 1, operation: 'render', startedAt: 'then', work }),
-  );
-  const reclaimed = acquireLock(dir, 'third');
-  assert.equal(existsSync(work), false, 'a dead run’s work directory is reaped');
-  reclaimed.release();
+  assert.throws(() => acquireLock(dir, 'second'), { code: 'LOCKED' }, 'one process, two operations');
   lock.release();
-  assert.equal(existsSync(join(dir, '.lock')), false);
+  assert.deepEqual(readdirSync(dir), [], 'release and refusal leave nothing behind');
+
+  const live = claim(dir, {});
+  assert.throws(() => acquireLock(dir, 'second'), { code: 'LOCKED' }, 'a live process without a start time');
+  assert.deepEqual(readdirSync(dir), ['.lock-a1b2c3d4e5f6'], 'a live claim is never removed');
+  // The parent's pid recorded with another start time: the pid was reused, the owner is gone.
+  claim(dir, { start: '1' });
+  acquireLock(dir, 'third').release();
+  assert.equal(existsSync(live), false);
+
+  const work = mkdtempSync(join(dir, '.frame-tmp-'));
+  const foreign = mkdtempSync(join(w.root, '.frame-tmp-'));
+  claim(dir, { pid: 2 ** 22 + 1, work });
+  claim(dir, { pid: 2 ** 22 + 1, work: foreign }, 'ffffffffffff');
+  writeFileSync(join(dir, '.lock-000000000000'), 'not a lock');
+  acquireLock(dir, 'fourth').release();
+  assert.equal(existsSync(work), false, 'a dead run’s work directory is reaped');
+  assert.equal(existsSync(foreign), true, 'nothing outside the lock’s directory is touched');
+  assert.deepEqual(readdirSync(dir), [], 'dead and unreadable claims are removed');
 });
 
 test('clean removes build/ only and respects a running render', t => {
@@ -142,12 +164,9 @@ test('clean removes build/ only and respects a running render', t => {
   const p = createProject(w.root, 'demo');
   mkdirSync(join(p.directory, 'build'));
   writeFileSync(join(p.directory, 'build', 'final.mp4'), 'x');
-  writeFileSync(
-    join(p.directory, 'build', '.lock'),
-    JSON.stringify({ pid: process.ppid, operation: 'render', startedAt: 'now', work: null }),
-  );
+  const live = claim(join(p.directory, 'build'), {});
   assert.throws(() => cleanProject(p), { code: 'LOCKED' });
-  rmSync(join(p.directory, 'build', '.lock'));
+  rmSync(live);
   assert.deepEqual(cleanProject(p), { ok: true, id: 'demo', removed: true });
   assert.equal(existsSync(join(p.directory, 'build')), false);
   assert.ok(existsSync(join(p.directory, 'src', 'index.ts')));
