@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { launchChromium } from '../browser/chromium.ts';
-import { FrameError, messageOf } from '../errors.ts';
+import { FrameError, messageOf, withDeadline } from '../errors.ts';
 
 export interface RenderPage {
   /** Render one source frame and return its PNG screenshot. */
@@ -67,22 +67,18 @@ export async function openRenderPage(options: PageOptions): Promise<RenderPage> 
   const timeout = options.frameTimeoutMs ?? 60_000;
   const networkIdle = async () => {
     if (!pending.size) return;
-    let timer: NodeJS.Timeout | undefined;
-    await Promise.race([
-      new Promise<void>(resolve => idle.push(resolve)),
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () =>
-            reject(
-              new FrameError(
-                'PAGE_FAILED',
-                `Still loading after ${timeout} ms: ${[...pending.values()].join(', ')}`,
-              ),
-            ),
-          timeout,
-        );
-      }),
-    ]).finally(() => clearTimeout(timer));
+    await withDeadline(
+      Promise.race([
+        new Promise<void>(resolve => idle.push(resolve)),
+        page.closed.then(error => Promise.reject(error)),
+      ]),
+      timeout,
+      () =>
+        new FrameError(
+          'PAGE_FAILED',
+          `Still loading after ${timeout} ms: ${[...pending.values()].join(', ')}`,
+        ),
+    );
   };
 
   try {
@@ -97,14 +93,9 @@ export async function openRenderPage(options: PageOptions): Promise<RenderPage> 
     });
     await page.call('Emulation.setTimezoneOverride', { timezoneId: 'UTC' });
     await page.call('Emulation.setLocaleOverride', { locale: 'en-US' });
-    const loaded = new Promise<void>(resolve => {
-      const off = page.on(method => {
-        if (method === 'Page.loadEventFired') {
-          off();
-          resolve();
-        }
-      });
-    });
+    const loaded = page.waitFor('Page.loadEventFired', timeout);
+    // Observed below, after the navigation's own result; a failed navigation reports first.
+    loaded.catch(() => {});
     const navigation = await page.call('Page.navigate', { url: `${options.origin}/__frame/host.html` });
     if (navigation.errorText)
       throw new FrameError('PAGE_FAILED', `Host page failed: ${navigation.errorText}`);

@@ -1,3 +1,5 @@
+import { withDeadline } from '../errors.ts';
+
 /**
  * A minimal Chrome DevTools Protocol client over one WebSocket. CDP payloads are external JSON;
  * callers check the fields they use.
@@ -15,6 +17,11 @@ export class Cdp {
   private next = 0;
   private readonly pending = new Map<number, Pending>();
   private failure: Error | undefined;
+  private failed: (error: Error) => void = () => {};
+  /** Settles with the reason once the connection has failed or closed; never rejects. */
+  readonly closed = new Promise<Error>(resolve => {
+    this.failed = resolve;
+  });
   private readonly listeners = new Set<(method: string, params: Payload) => void>();
   private readonly ws: WebSocket;
 
@@ -38,7 +45,13 @@ export class Cdp {
         if (message.error) pending.reject(Error(String(message.error.message)));
         else pending.resolve(message.result ?? {});
       } else if (typeof message.method === 'string') {
-        for (const listener of this.listeners) listener(message.method, message.params ?? {});
+        try {
+          for (const listener of this.listeners) listener(message.method, message.params ?? {});
+        } catch (error) {
+          // A failing listener is a bug in Frame; it fails the session instead of the process.
+          this.fail(error instanceof Error ? error : Error(String(error)));
+          ws.close();
+        }
       }
     });
     ws.addEventListener('error', () => this.fail(Error('Chromium connection failed')));
@@ -68,6 +81,23 @@ export class Cdp {
   on(listener: (method: string, params: Payload) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /** The parameters of the next `method` event; rejects on timeout or a lost connection. */
+  waitFor(method: string, timeoutMs = 30_000): Promise<Payload> {
+    let off = () => {};
+    return withDeadline(
+      Promise.race([
+        new Promise<Payload>(resolve => {
+          off = this.on((name, params) => {
+            if (name === method) resolve(params);
+          });
+        }),
+        this.closed.then(error => Promise.reject(error)),
+      ]),
+      timeoutMs,
+      () => Error(`No ${method} within ${timeoutMs} ms`),
+    ).finally(() => off());
   }
 
   call(method: string, params: Payload = {}, timeoutMs = 30_000): Promise<Payload> {
@@ -111,6 +141,7 @@ export class Cdp {
 
   private fail(error: Error): void {
     this.failure ??= error;
+    this.failed(this.failure);
     for (const pending of this.pending.values()) {
       clearTimeout(pending.timer);
       pending.reject(this.failure);
