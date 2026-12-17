@@ -77,17 +77,26 @@ export function render({ root, frame, asset }: { root: HTMLElement; frame: numbe
   assert.ok(buildIsClean(p.directory));
 });
 
-test('frames are identical whichever worker renders them, even with Math.random and Date', t => {
+test('frames are identical whichever worker renders them, even with clocks, randomness and animations', t => {
   const w = workspace(t);
   w.production(
     'chaos',
     { durationFrames: 36 },
-    `export function render({ root, frame }: { root: HTMLElement; frame: number }) {
-  const hue = Math.floor(Math.random() * 360);
-  const x = (Date.now() / 7 + performance.now()) % 300;
-  root.innerHTML = '<div style="position:absolute;inset:0;background:hsl(' + hue + ' 60% 50%)"></div>' +
-    '<div style="position:absolute;top:80px;left:' + x + 'px;width:20px;height:20px;background:#fff"></div>' +
-    '<p style="position:absolute;margin:0;color:#000">' + frame + ' ' + new Date().toISOString() + '</p>';
+    `let spinner: Animation;
+class Stamp extends Date {}
+export function setup({ root }: { root: HTMLElement }) {
+  root.innerHTML = '<div id="bg" style="position:absolute;inset:0"></div><div id="dot"></div><div id="spin"></div><p></p>';
+  const style = 'position:absolute;width:20px;height:20px;background:#fff;top:';
+  root.querySelector<HTMLElement>('#dot')!.style.cssText = style + '80px';
+  const spin = root.querySelector<HTMLElement>('#spin')!;
+  spin.style.cssText = style + '120px';
+  spinner = spin.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(280px)' }], { duration: 400, iterations: Infinity });
+}
+export async function render({ root, frame }: { root: HTMLElement; frame: number }) {
+  const stamp = await new Promise<number>(resolve => requestAnimationFrame(resolve));
+  root.querySelector<HTMLElement>('#bg')!.style.background = 'hsl(' + Math.floor(Math.random() * 360) + ' 60% 50%)';
+  root.querySelector<HTMLElement>('#dot')!.style.left = ((Date.now() / 7 + stamp) % 300) + 'px';
+  root.querySelector('p')!.textContent = frame + ' ' + new Stamp().toISOString() + ' ' + Date().slice(0, 15) + ' ' + spinner.currentTime;
 }`,
   );
   const one = w.run('render', 'chaos', '--workers', '1');

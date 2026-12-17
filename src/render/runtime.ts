@@ -14,22 +14,21 @@ const context = JSON.parse(document.getElementById('frame-context')!.textContent
 const root = document.getElementById('root')!;
 
 // Determinism. A frame must look the same whichever frames were rendered before it, in whichever
-// browser. Wall-clock time and unseeded randomness are replaced by values derived from the frame.
+// browser. Wall-clock time and unseeded randomness are replaced by values derived from the frame;
+// the renderer also stops the page's animation clock, so Web Animations hold still.
 const EPOCH = Date.UTC(2000, 0, 1);
 let clock = EPOCH;
 let state = 0;
 const NativeDate = Date;
-class FrameDate extends NativeDate {
-  constructor(...args: unknown[]) {
-    if (args.length === 0) super(clock);
-    else super(...(args as [string]));
-  }
-  static override now(): number {
-    return clock;
-  }
-}
-globalThis.Date = FrameDate as DateConstructor;
+const now = () => clock;
+globalThis.Date = new Proxy(NativeDate, {
+  construct: (target, args, newTarget) => Reflect.construct(target, args.length ? args : [clock], newTarget),
+  apply: () => new NativeDate(clock).toString(),
+  get: (target, key, receiver) => (key === 'now' ? now : Reflect.get(target, key, receiver)),
+});
 performance.now = () => clock - EPOCH;
+const nativeAnimationFrame = requestAnimationFrame.bind(window);
+window.requestAnimationFrame = callback => nativeAnimationFrame(() => callback(performance.now()));
 Math.random = () => {
   // mulberry32
   state = (state + 0x6d2b79f5) | 0;

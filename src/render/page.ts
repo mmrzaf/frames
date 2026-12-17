@@ -93,6 +93,8 @@ export async function openRenderPage(options: PageOptions): Promise<RenderPage> 
     });
     await page.call('Emulation.setTimezoneOverride', { timezoneId: 'UTC' });
     await page.call('Emulation.setLocaleOverride', { locale: 'en-US' });
+    // Animations created with element.animate() would otherwise advance in wall-clock time.
+    await page.call('Animation.setPlaybackRate', { playbackRate: 0 });
     const loaded = page.waitFor('Page.loadEventFired', timeout);
     // Observed below, after the navigation's own result; a failed navigation reports first.
     loaded.catch(() => {});
