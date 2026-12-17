@@ -11,7 +11,6 @@
     "frame": "bin/frame"
   },
   "scripts": {
-    "frame": "node --disable-warning=ExperimentalWarning bin/frame",
     "test": "node --test \"tests/unit/*.test.ts\"",
     "test:integration": "node --test --test-concurrency=2 \"tests/integration/*.test.ts\"",
     "test:examples": "node --test \"tests/examples/*.test.ts\"",

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup doctor check test integration examples bench format archive
+.PHONY: help setup doctor check integration examples bench format archive
 
 help:
 	@printf '%s\n' \
@@ -20,8 +20,6 @@ doctor:
 
 check:
 	npm run check
-
-test: check
 
 integration:
 	npm run test:integration
